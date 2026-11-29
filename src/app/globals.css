@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+/*
+ * Theme tokens from The Programmer Bro design system.
+ * Dark is the default; [data-theme="light"] switches to the light set.
+ * Components use the Tailwind utilities generated from @theme below
+ * (bg-surface, text-fg-muted, border-line-strong, bg-amber, ...).
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --sb-bg: #0a0a0a;
+  --sb-surface: #141414;
+  --sb-surface-raised: #1e1e1e;
+  --sb-surface-code: #111111;
+  --sb-line: #2e2e2e;
+  --sb-line-strong: #6b6b6b;
+  --sb-fg: #f5f5f4;
+  --sb-fg-muted: #a8a29e;
+  --sb-amber: #ffb200;
+  --sb-amber-hover: #ffc633;
+  --sb-on-amber: #0a0a0a;
+  --sb-accent-text: #ffb200;
+  --sb-amber-subtle: #2b2000;
+  --sb-focus: #ffb200;
+  --sb-success: #4ade80;
+  --sb-success-subtle: #0f2a1a;
+  --sb-danger: #f87171;
+  --sb-danger-subtle: #2e1414;
+  --sb-info: #60a5fa;
+  --sb-info-subtle: #0e1a2e;
+  --sb-shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --sb-bg: #ffffff;
+  --sb-surface: #faf7f0;
+  --sb-surface-raised: #ffffff;
+  --sb-surface-code: #f4f0e6;
+  --sb-line: #e7e1d3;
+  --sb-line-strong: #8c8576;
+  --sb-fg: #111111;
+  --sb-fg-muted: #57534e;
+  --sb-amber: #ffb200;
+  --sb-amber-hover: #ffc21f;
+  --sb-on-amber: #111111;
+  --sb-accent-text: #8a5200;
+  --sb-amber-subtle: #fff4d6;
+  --sb-focus: #8a5200;
+  --sb-success: #15803d;
+  --sb-success-subtle: #eaf7ee;
+  --sb-danger: #b91c1c;
+  --sb-danger-subtle: #fcecec;
+  --sb-info: #1d4ed8;
+  --sb-info-subtle: #eaf1fd;
+  --sb-shadow-pop: 0 8px 24px rgba(17, 17, 17, 0.08);
+}
+
+@theme inline {
+  --color-bg: var(--sb-bg);
+  --color-surface: var(--sb-surface);
+  --color-surface-raised: var(--sb-surface-raised);
+  --color-surface-code: var(--sb-surface-code);
+  --color-line: var(--sb-line);
+  --color-line-strong: var(--sb-line-strong);
+  --color-fg: var(--sb-fg);
+  --color-fg-muted: var(--sb-fg-muted);
+  --color-amber: var(--sb-amber);
+  --color-amber-hover: var(--sb-amber-hover);
+  --color-on-amber: var(--sb-on-amber);
+  --color-accent-text: var(--sb-accent-text);
+  --color-amber-subtle: var(--sb-amber-subtle);
+  --color-focus: var(--sb-focus);
+  --color-success: var(--sb-success);
+  --color-success-subtle: var(--sb-success-subtle);
+  --color-danger: var(--sb-danger);
+  --color-danger-subtle: var(--sb-danger-subtle);
+  --color-info: var(--sb-info);
+  --color-info-subtle: var(--sb-info-subtle);
+
+  --font-display: var(--font-montserrat), system-ui, sans-serif;
+  --font-sans: var(--font-source-sans), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --shadow-pop: var(--sb-shadow-pop);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--sb-bg);
+    color: var(--sb-fg);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 26px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  /* 2px focus ring with 2px offset on every focusable element. */
+  :focus-visible {
+    outline: 2px solid var(--sb-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
