@@ -7,6 +7,22 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { authClient } from "../client";
 
+type SignInError = { status?: number; code?: string; message?: string };
+
+/** Turn a sign-in failure into a message that says what to do next. */
+export function describeSignInError(error: SignInError): string {
+  const code = (error.code ?? "").toUpperCase();
+  if (error.status === 429) return "Too many attempts. Wait 15 minutes and try again.";
+  if (error.status === 403 || code.includes("ORIGIN")) {
+    return "Log in from the app's main address. This one doesn't match the APP_URL the app was set up with.";
+  }
+  if (error.status === 401 || error.status === 400)
+    return "That email and password don't match. Try again.";
+  if (!error.status)
+    return "Can't reach Study Buddy. Check your internet connection and try again.";
+  return "The server hit a problem. If you run this deployment, check its logs: it's usually a missing or invalid environment variable.";
+}
+
 export function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -18,19 +34,21 @@ export function LoginForm() {
     setPending(true);
     setError(null);
 
-    const { error: signInError } = await authClient.signIn.email({
-      email: String(form.get("email") ?? "").trim(),
-      password: String(form.get("password") ?? ""),
-      rememberMe: true,
-    });
+    let signInError: SignInError | null = null;
+    try {
+      const result = await authClient.signIn.email({
+        email: String(form.get("email") ?? "").trim(),
+        password: String(form.get("password") ?? ""),
+        rememberMe: true,
+      });
+      signInError = result.error;
+    } catch {
+      signInError = {}; // network failure: no status
+    }
 
     if (signInError) {
       setPending(false);
-      setError(
-        signInError.status === 429
-          ? "Too many attempts. Wait 15 minutes and try again."
-          : "That email and password don't match. Try again.",
-      );
+      setError(describeSignInError(signInError));
       return;
     }
     router.replace("/today");
