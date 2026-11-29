@@ -11,7 +11,10 @@ export type CurrentUser = {
 
 /** The signed-in user, or null. Reads the request, so call it inside a Suspense boundary. */
 export async function getOptionalUser(): Promise<CurrentUser | null> {
-  const result = await auth().api.getSession({ headers: await headers() });
+  // Read the request first: during prerendering this is where rendering stops,
+  // so the auth instance (and its env vars) is never needed at build time.
+  const requestHeaders = await headers();
+  const result = await auth().api.getSession({ headers: requestHeaders });
   if (!result) return null;
   return { id: result.user.id, name: result.user.name, email: result.user.email };
 }
