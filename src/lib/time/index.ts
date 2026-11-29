@@ -91,3 +91,17 @@ export function formatTime(hhmm: string): string {
   const hour = h % 12 === 0 ? 12 : h % 12;
   return `${hour}:${pad(m)} ${suffix}`;
 }
+
+/**
+ * Time zones for a picker. ICU sometimes lists legacy names (Asia/Calcutta
+ * instead of Asia/Kolkata), so the current value is always included.
+ */
+export function listTimeZones(current: string): string[] {
+  const zones = new Set(Intl.supportedValuesOf("timeZone"));
+  zones.add(current);
+  if (zones.has("Asia/Calcutta")) {
+    zones.delete("Asia/Calcutta");
+    zones.add("Asia/Kolkata");
+  }
+  return [...zones].sort();
+}
