@@ -70,7 +70,7 @@ async function claimDueTasks(now: Date): Promise<ClaimedTask[]> {
     )
     returning id
   `);
-  const ids = claimed.map((r) => r.id);
+  const ids = claimed.rows.map((r) => r.id);
   if (ids.length === 0) return [];
 
   const rows = await db()

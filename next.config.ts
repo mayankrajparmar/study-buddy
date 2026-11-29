@@ -17,8 +17,8 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // web-push and postgres are Node-only; keep them out of the server bundle.
-  serverExternalPackages: ["web-push", "postgres"],
+  // web-push and pg are Node-only; keep them out of the server bundle.
+  serverExternalPackages: ["web-push", "pg"],
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },

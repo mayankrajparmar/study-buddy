@@ -9,11 +9,11 @@ export function proxy(request: NextRequest) {
   const hasSession = Boolean(getSessionCookie(request));
   const isLogin = request.nextUrl.pathname === "/login";
 
+  // Only redirect away from protected pages. The login page always renders,
+  // even with a cookie: a stale or expired cookie would otherwise bounce
+  // between /login and /today forever.
   if (!hasSession && !isLogin) {
     return NextResponse.redirect(new URL("/login", request.url));
-  }
-  if (hasSession && isLogin) {
-    return NextResponse.redirect(new URL("/today", request.url));
   }
   return NextResponse.next();
 }
