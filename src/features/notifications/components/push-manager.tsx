@@ -16,6 +16,11 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
+/** The public key, forgiving spaces or quotes pasted into the host's settings. */
+function vapidPublicKey(): string {
+  return (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "").trim().replace(/^["']|["']$/g, "");
+}
+
 function isIosBrowserTab() {
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const standalone = window.matchMedia("(display-mode: standalone)").matches;
@@ -78,7 +83,7 @@ export function PushManager({ onEnabled }: { onEnabled?: () => void }) {
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""),
+        applicationServerKey: urlBase64ToUint8Array(vapidPublicKey()),
       });
       await saveOnServer(subscription);
       setState("on");

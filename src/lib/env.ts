@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { normalizeEnv } from "./env-normalize";
 
 const aiProvider = z.enum(["gemini", "groq", "openrouter", "none"]);
 
@@ -22,7 +23,10 @@ const schema = z.object({
   VAPID_PRIVATE_KEY: z.string().min(1, "VAPID_PRIVATE_KEY is required"),
   VAPID_SUBJECT: z
     .string()
-    .startsWith("mailto:", "VAPID_SUBJECT must look like mailto:you@example.com"),
+    .regex(
+      /^(mailto:\S+@\S+|https:\/\/\S+)$/i,
+      "VAPID_SUBJECT must look like mailto:you@example.com",
+    ),
   CRON_SECRET: z.string().min(16, "CRON_SECRET must be at least 16 characters"),
   DEFAULT_TIMEZONE: z.string().default("Asia/Kolkata"),
   AI_PROVIDER: aiProvider.default("none"),
@@ -43,11 +47,8 @@ let cached: Env | undefined;
  */
 export function env(): Env {
   if (cached) return cached;
-  // Treat empty values (e.g. "AI_MODEL=" copied from .env.example) as unset.
-  const raw = Object.fromEntries(
-    Object.entries(process.env).filter(([, value]) => value !== undefined && value !== ""),
-  );
-  const parsed = schema.safeParse(raw);
+  // Forgive stray spaces, quotes and empty values pasted into a host dashboard.
+  const parsed = schema.safeParse(normalizeEnv(process.env));
   if (!parsed.success) {
     const problems = parsed.error.issues
       .map((issue) => `  - ${issue.path.join(".")}: ${issue.message}`)
