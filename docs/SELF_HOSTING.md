@@ -72,6 +72,8 @@ It asks for a password (8+ characters). To add a friend later, put their email i
 2. Add every variable from your `.env` under **Environment Variables**. Use the **transaction pooler** string for `DATABASE_URL`.
 3. Deploy. When it's live, set `APP_URL` to the deployment URL (for example `https://study-buddy-you.vercel.app`, with no trailing slash) and redeploy.
 
+> Keep **Fluid compute** turned on (Settings → Functions; it's the default for new projects). The app closes idle database connections before Vercel pauses an instance, which stops pages hanging on a dead connection.
+
 > Vercel's built-in cron runs only once a day on the free Hobby plan, so Study Buddy uses cron-job.org instead (next step).
 
 ## 6. Start the reminder dispatcher (cron-job.org)
@@ -134,12 +136,13 @@ curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/disp
 
 ## Troubleshooting
 
-| Problem                                          | Fix                                                                                                                                                                                          |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The app won't start and lists environment errors | A variable is missing or invalid. The message names each one. Compare with `.env.example`.                                                                                                   |
-| No notifications arrive                          | Check the cron job's history on cron-job.org (it should return `200`), and that **Settings → Send a test** works. On Android, check that Chrome's notifications aren't blocked for the site. |
-| Login says "log in from the app's main address"  | You opened a deployment-specific URL (like `study-buddy-abc123-you.vercel.app`). Open the URL in `APP_URL`, or update `APP_URL` to the address you use and redeploy.                         |
-| Login says "the server hit a problem"            | Open Vercel → **Logs** and try again. The error names the missing or invalid variable. Fix it in Settings → Environment Variables and redeploy.                                              |
-| "Too many attempts" at login                     | Login is limited to 5 tries per 15 minutes. Wait, or reset the password from the terminal.                                                                                                   |
-| Migrations hang or fail on Supabase              | Use the **session pooler** (port 5432) string for `db:migrate`, not the transaction pooler.                                                                                                  |
-| AI messages never appear                         | AI is used for repeat, shout and grouped reminders. Check the server logs for `[messages]` warnings: a bad key or model falls back to templates.                                             |
+| Problem                                                                   | Fix                                                                                                                                                                                          |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The app won't start and lists environment errors                          | A variable is missing or invalid. The message names each one. Compare with `.env.example`.                                                                                                   |
+| No notifications arrive                                                   | Check the cron job's history on cron-job.org (it should return `200`), and that **Settings → Send a test** works. On Android, check that Chrome's notifications aren't blocked for the site. |
+| Pages stay on the grey loading screen, or the logs show `CONNECT_TIMEOUT` | Update to the latest version (it fixes this), check Fluid compute is on, and use the transaction pooler (port 6543) string for `DATABASE_URL`.                                               |
+| Login says "log in from the app's main address"                           | You opened a deployment-specific URL (like `study-buddy-abc123-you.vercel.app`). Open the URL in `APP_URL`, or update `APP_URL` to the address you use and redeploy.                         |
+| Login says "the server hit a problem"                                     | Open Vercel → **Logs** and try again. The error names the missing or invalid variable. Fix it in Settings → Environment Variables and redeploy.                                              |
+| "Too many attempts" at login                                              | Login is limited to 5 tries per 15 minutes. Wait, or reset the password from the terminal.                                                                                                   |
+| Migrations hang or fail on Supabase                                       | Use the **session pooler** (port 5432) string for `db:migrate`, not the transaction pooler.                                                                                                  |
+| AI messages never appear                                                  | AI is used for repeat, shout and grouped reminders. Check the server logs for `[messages]` warnings: a bad key or model falls back to templates.                                             |
