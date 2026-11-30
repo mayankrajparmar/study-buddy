@@ -269,6 +269,15 @@ export async function deleteTask(
   await db().delete(schema.tasks).where(eq(schema.tasks.id, task.id));
 }
 
+/** Delete every task on one local date (occurrences only; repeating rules stay). */
+export async function deleteTasksOnDate(userId: string, date: string): Promise<number> {
+  const rows = await db()
+    .delete(schema.tasks)
+    .where(and(eq(schema.tasks.userId, userId), eq(schema.tasks.date, date)))
+    .returning({ id: schema.tasks.id });
+  return rows.length;
+}
+
 /**
  * Done, Snooze, Can't today (skip) or Reopen, for one or more tasks.
  * Returns how many tasks changed.

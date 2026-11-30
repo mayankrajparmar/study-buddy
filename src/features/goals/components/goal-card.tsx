@@ -1,11 +1,13 @@
 "use client";
 
-import { Archive, CheckCheck } from "lucide-react";
+import { Archive, CheckCheck, Trash2 } from "lucide-react";
 import { useTransition } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { InlineConfirm } from "@/components/ui/inline-confirm";
 import { formatDayLabel } from "@/lib/time";
 import { cn } from "@/lib/utils";
-import { setGoalStatusAction } from "../actions";
+import { deleteGoalAction, setGoalStatusAction } from "../actions";
 import type { GoalView } from "../server/service";
 
 export function GoalCard({ goal }: { goal: GoalView }) {
@@ -45,26 +47,54 @@ export function GoalCard({ goal }: { goal: GoalView }) {
       <p className="text-fg-muted mt-2 text-sm">
         {goal.done} of {goal.total} sessions done{goal.missed ? ` · ${goal.missed} missed` : ""}
       </p>
-      {active ? (
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button
-            size="sm"
-            variant="secondary"
-            disabled={pending}
-            onClick={() => startTransition(() => setGoalStatusAction(goal.id, "done"))}
-          >
-            <CheckCheck aria-hidden /> Mark goal done
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={pending}
-            onClick={() => startTransition(() => setGoalStatusAction(goal.id, "archived"))}
-          >
-            <Archive aria-hidden /> Archive
-          </Button>
-        </div>
-      ) : null}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {active ? (
+          <>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={pending}
+              onClick={() => startTransition(() => setGoalStatusAction(goal.id, "done"))}
+            >
+              <CheckCheck aria-hidden /> Mark goal done
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={pending}
+              onClick={() => startTransition(() => setGoalStatusAction(goal.id, "archived"))}
+            >
+              <Archive aria-hidden /> Archive
+            </Button>
+          </>
+        ) : null}
+        <InlineConfirm
+          className="mt-1"
+          message={`Delete "${goal.title}"?`}
+          detail={`The goal and all ${goal.total} of its sessions are removed, including done ones.`}
+          options={[
+            {
+              label: "Delete goal",
+              onConfirm: async () => {
+                await deleteGoalAction(goal.id);
+                toast.success("Goal deleted");
+                return true;
+              },
+            },
+          ]}
+          trigger={(open) => (
+            <Button
+              size="icon"
+              variant="ghost"
+              className="text-fg-muted hover:text-danger ml-auto"
+              aria-label={`Delete ${goal.title}`}
+              onClick={open}
+            >
+              <Trash2 aria-hidden />
+            </Button>
+          )}
+        />
+      </div>
     </li>
   );
 }

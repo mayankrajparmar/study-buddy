@@ -26,6 +26,7 @@ It's an installable web app (PWA) for Android and desktop. It's self-hosted and 
 - **Morning briefing and evening check-in** at times you choose: today's plan, then how the day went.
 - **Respects your time.** Quiet hours, an optional daily limit, and an end of day: unfinished tasks are marked missed when your quiet hours start.
 - **AI optional.** Messages come from built-in English and Hinglish templates. Add a free Gemini or Groq key and the AI writes context-aware ones instead, falling back to the templates if it fails.
+- **Clean up any time.** Every task and goal has a delete button. Plan goes back 8 weeks so you can clear old days, one task or a whole day at a time. Alerts history can be cleared, and **Settings → Start fresh** wipes all tasks, goals and alerts after you've tried the app out.
 - **Private by design.** You run your own copy. There's no sign-up page; you create the accounts.
 - **Dark and light themes**, based on The Programmer Bro design system.
 

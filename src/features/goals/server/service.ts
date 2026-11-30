@@ -156,3 +156,15 @@ export async function setGoalStatus(
     .set({ status })
     .where(and(eq(goals.id, goalId), eq(goals.userId, userId)));
 }
+
+/** Delete a goal and every session that was planned for it. */
+export async function deleteGoal(userId: string, goalId: string): Promise<void> {
+  await db().transaction(async (tx) => {
+    await tx
+      .delete(schema.tasks)
+      .where(and(eq(schema.tasks.userId, userId), eq(schema.tasks.goalId, goalId)));
+    await tx
+      .delete(schema.goals)
+      .where(and(eq(schema.goals.userId, userId), eq(schema.goals.id, goalId)));
+  });
+}

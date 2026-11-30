@@ -10,6 +10,7 @@ import {
   copyUnfinished,
   createTask,
   deleteTask,
+  deleteTasksOnDate,
   TaskNotFoundError,
   updateTask,
 } from "./server/service";
@@ -69,6 +70,17 @@ export async function deleteTaskAction(
     await deleteTask(user.id, z.uuid().parse(taskId), applyToFuture);
     refresh();
     return { ok: true, message: "Task deleted" };
+  });
+}
+
+export async function deleteTasksOnDateAction(date: string): Promise<ActionResult> {
+  const user = await requireUser();
+  const parsed = z.iso.date().safeParse(date);
+  if (!parsed.success) return { ok: false, error: "Pick a valid day." };
+  return guarded(async () => {
+    const count = await deleteTasksOnDate(user.id, parsed.data);
+    refresh();
+    return { ok: true, message: `Deleted ${count} task${count === 1 ? "" : "s"}` };
   });
 }
 

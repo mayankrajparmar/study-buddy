@@ -7,6 +7,7 @@ import { LogoutButton } from "@/features/auth/components/logout-button";
 import { requireUser } from "@/features/auth/server/session";
 import { PushManager } from "@/features/notifications/components/push-manager";
 import { SettingsForm } from "@/features/settings/components/settings-form";
+import { StartFresh } from "@/features/settings/components/start-fresh";
 import { getSettings } from "@/features/settings/server/queries";
 import { listTimeZones } from "@/lib/time";
 
@@ -46,6 +47,15 @@ async function SettingsContent() {
         <Card className="flex flex-col gap-3">
           <CardTitle>Appearance</CardTitle>
           <ThemePicker />
+        </Card>
+
+        <Card className="flex flex-col gap-3">
+          <CardTitle>Your data</CardTitle>
+          <CardDescription>
+            Tried the app out with test tasks? Delete single tasks from their card (past days are on
+            Plan, use the arrows), or wipe everything here.
+          </CardDescription>
+          <StartFresh />
         </Card>
 
         <div className="flex justify-center">
