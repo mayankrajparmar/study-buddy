@@ -13,6 +13,7 @@ import { timingOf, toReminderSettings } from "@/features/tasks/server/schedule";
 import { materializeDueRules } from "@/features/tasks/server/service";
 import { db, schema } from "@/lib/db/client";
 import { addDays, todayIn, zonedToUtc } from "@/lib/time";
+import { runDigests } from "./digests";
 import {
   capBlocks,
   isInQuietHours,
@@ -38,6 +39,8 @@ export type DispatchSummary = {
   notificationsSent: number;
   devicesReached: number;
   deferred: number;
+  briefings: number;
+  checkins: number;
   errors: number;
   durationMs: number;
 };
@@ -205,6 +208,8 @@ export async function runDispatch(now = new Date()): Promise<DispatchSummary> {
     notificationsSent: 0,
     devicesReached: 0,
     deferred: 0,
+    briefings: 0,
+    checkins: 0,
     errors: 0,
     durationMs: 0,
   };
@@ -235,6 +240,12 @@ export async function runDispatch(now = new Date()): Promise<DispatchSummary> {
       await release(userTasks.map((t) => t.id));
     }
   }
+
+  // Once-a-day messages go last: task reminders matter more if time runs short.
+  const digests = await runDigests(now, started + TIME_BUDGET_MS);
+  summary.briefings = digests.briefings;
+  summary.checkins = digests.checkins;
+  summary.errors += digests.errors;
 
   summary.durationMs = Date.now() - started;
   return summary;

@@ -152,3 +152,25 @@ export function capBlocks(
   if (remindersAlreadySent === 0) return false;
   return sentToday >= dailyCap;
 }
+
+/** A briefing or check-in that couldn't go out within this long after its time is skipped for the day. */
+export const DIGEST_WINDOW_MINUTES = 180;
+
+/**
+ * Whether a once-a-day message (morning briefing, evening check-in) is due:
+ * it's switched on, its local time has passed today (but not by more than the
+ * window), it hasn't gone out today, and it isn't quiet hours.
+ */
+export function digestDue(
+  now: Date,
+  settings: ReminderSettings,
+  time: string | null,
+  lastSentOn: string | null,
+): boolean {
+  if (!time) return false;
+  const { date, minutes } = localParts(now, settings.timezone);
+  if (lastSentOn !== null && lastSentOn >= date) return false;
+  const at = minutesOfDay(time);
+  if (minutes < at || minutes >= at + DIGEST_WINDOW_MINUTES) return false;
+  return !isInQuietHours(now, settings);
+}

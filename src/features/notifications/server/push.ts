@@ -81,6 +81,10 @@ export async function deliverNotification(input: {
   kind: MessageKind;
   level: number;
   message: ComposedMessage;
+  /** Where tapping the notification opens; defaults to Today (or the task). */
+  url?: string;
+  /** Device tag; a newer notification with the same tag replaces the older one. */
+  tag?: string;
 }): Promise<{ notificationId: string; delivered: number }> {
   const [record] = await db()
     .insert(schema.notifications)
@@ -105,8 +109,9 @@ export async function deliverNotification(input: {
     title: input.message.title,
     body: input.message.body,
     // One notification per task (or group) on the device: repeats replace the old one.
-    tag: input.taskIds.length === 1 ? `task-${input.taskIds[0]}` : `group-${record.id}`,
-    url: input.taskIds.length === 1 ? `/today?task=${input.taskIds[0]}` : "/today",
+    tag:
+      input.tag ?? (input.taskIds.length === 1 ? `task-${input.taskIds[0]}` : `group-${record.id}`),
+    url: input.url ?? (input.taskIds.length === 1 ? `/today?task=${input.taskIds[0]}` : "/today"),
     taskIds: input.taskIds,
     notificationId: record.id,
     token: createActionToken(input.userId, input.taskIds),

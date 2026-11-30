@@ -39,6 +39,8 @@ export async function saveSettingsAction(
       quietStart: input.quietHoursEnabled ? input.quietStart : null,
       quietEnd: input.quietHoursEnabled ? input.quietEnd : null,
       dailyCap: input.dailyCap,
+      briefingTime: input.briefingTime,
+      checkinTime: input.checkinTime,
       ...(options.completeOnboarding && !before.onboarded ? { onboardedAt: new Date() } : {}),
     })
     .where(eq(schema.userSettings.userId, user.id));

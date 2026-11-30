@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   capBlocks,
+  digestDue,
   dayEndsAt,
   effectiveIntervalHours,
   firstReminderAt,
@@ -173,5 +174,41 @@ describe("daily cap", () => {
   it("blocks repeats once the cap is reached", () => {
     expect(capBlocks(5, 5, 1)).toBe(true);
     expect(capBlocks(5, 4, 1)).toBe(false);
+  });
+});
+
+describe("briefing and check-in timing", () => {
+  const rs = {
+    timezone: "Asia/Kolkata",
+    defaultIntervalHours: 2,
+    quietStart: "23:00",
+    quietEnd: "06:00",
+  };
+  // 08:10 in Kolkata on 2026-12-01.
+  const morning = new Date("2026-12-01T02:40:00Z");
+
+  it("is due once the time has passed today", () => {
+    expect(digestDue(morning, rs, "08:00", null)).toBe(true);
+    expect(digestDue(morning, rs, "08:00", "2026-11-30")).toBe(true);
+  });
+
+  it("goes out once a day", () => {
+    expect(digestDue(morning, rs, "08:00", "2026-12-01")).toBe(false);
+  });
+
+  it("waits for its time and is off when the time is null", () => {
+    expect(digestDue(morning, rs, "08:30", null)).toBe(false);
+    expect(digestDue(morning, rs, null, null)).toBe(false);
+  });
+
+  it("is dropped for the day once the window has passed", () => {
+    const afternoon = new Date("2026-12-01T08:00:00Z"); // 13:30 local
+    expect(digestDue(afternoon, rs, "08:00", null)).toBe(false);
+  });
+
+  it("never goes out in quiet hours", () => {
+    const late = new Date("2026-12-01T17:45:00Z"); // 23:15 local
+    expect(digestDue(late, rs, "23:00", null)).toBe(false);
+    expect(digestDue(late, { ...rs, quietStart: null, quietEnd: null }, "23:00", null)).toBe(true);
   });
 });
