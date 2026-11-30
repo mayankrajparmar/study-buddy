@@ -1,12 +1,13 @@
 "use client";
 
-import { Check, Clock3, MoonStar, Plus, Repeat, RotateCcw, X } from "lucide-react";
-import { useEffect, useOptimistic, useState, useTransition } from "react";
+import { Check, Clock3, MoonStar, Plus, Repeat, RotateCcw, Trash2, X } from "lucide-react";
+import { type ReactNode, useEffect, useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { InlineConfirm } from "@/components/ui/inline-confirm";
 import { formatTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
-import { taskQuickAction } from "../actions";
+import { deleteTaskAction, taskQuickAction } from "../actions";
 import type { TaskAction, TaskStatus, TaskView } from "../types";
 import { StatusChip } from "./status-chip";
 import { TaskSheet } from "./task-sheet";
@@ -19,7 +20,11 @@ type Props = {
   highlightId?: string;
   emptyTitle: string;
   emptyBody: string;
+  /** Past days: no quick actions, no editing and no adding; tasks can only be deleted. */
+  readOnly?: boolean;
 };
+
+type Change = { id: string; action: TaskAction } | { id: string; remove: true };
 
 const ACTIVE: TaskStatus[] = ["upcoming", "reminding"];
 
@@ -42,16 +47,17 @@ export function TaskList({
   highlightId,
   emptyTitle,
   emptyBody,
+  readOnly = false,
 }: Props) {
   const [editing, setEditing] = useState<TaskView | null>(null);
   const [creating, setCreating] = useState(false);
   const [, startTransition] = useTransition();
-  const [optimisticTasks, applyOptimistic] = useOptimistic(
-    tasks,
-    (current, change: { id: string; action: TaskAction }) =>
-      current.map((t) =>
-        t.id === change.id ? { ...t, status: optimisticStatus(t, change.action) } : t,
-      ),
+  const [optimisticTasks, applyOptimistic] = useOptimistic(tasks, (current, change: Change) =>
+    "remove" in change
+      ? current.filter((t) => t.id !== change.id)
+      : current.map((t) =>
+          t.id === change.id ? { ...t, status: optimisticStatus(t, change.action) } : t,
+        ),
   );
 
   useEffect(() => {
@@ -68,6 +74,15 @@ export function TaskList({
       if (!result.ok) toast.error(result.error);
       else if (action === "snooze") toast.success("Snoozed for 1 hour");
     });
+  }
+
+  /** Runs inside InlineConfirm's transition, so the optimistic removal is allowed here. */
+  async function remove(task: TaskView, applyToFuture: boolean): Promise<boolean> {
+    applyOptimistic({ id: task.id, remove: true });
+    const result = await deleteTaskAction(task.id, applyToFuture);
+    if (result.ok) toast.success(result.message ?? "Deleted");
+    else toast.error(result.error);
+    return result.ok;
   }
 
   const done = optimisticTasks.filter((t) => t.status === "done").length;
@@ -107,12 +122,7 @@ export function TaskList({
                     task.id === highlightId && "ring-focus ring-offset-bg ring-2 ring-offset-2",
                   )}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setEditing(task)}
-                    className="block w-full cursor-pointer text-left"
-                    aria-label={`Edit ${task.title}`}
-                  >
+                  <CardBody readOnly={readOnly} task={task} onEdit={() => setEditing(task)}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-fg-muted flex items-center gap-1.5 text-sm">
@@ -137,9 +147,9 @@ export function TaskList({
                       </div>
                       <StatusChip status={task.status} className="shrink-0" />
                     </div>
-                  </button>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {active ? (
+                  </CardBody>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {readOnly ? null : active ? (
                       <>
                         <Button size="sm" variant="secondary" onClick={() => act(task, "done")}>
                           <Check aria-hidden /> Done
@@ -158,6 +168,37 @@ export function TaskList({
                         <RotateCcw aria-hidden /> Reopen
                       </Button>
                     )}
+                    <InlineConfirm
+                      className="mt-1"
+                      message={`Delete "${task.title}"?`}
+                      detail={
+                        task.recurrence
+                          ? "It repeats. Delete just this day, or stop it from this day on."
+                          : "It's removed from your plan and history."
+                      }
+                      options={
+                        task.recurrence
+                          ? [
+                              { label: "Just this day", onConfirm: () => remove(task, false) },
+                              {
+                                label: "This and future days",
+                                onConfirm: () => remove(task, true),
+                              },
+                            ]
+                          : [{ label: "Delete", onConfirm: () => remove(task, false) }]
+                      }
+                      trigger={(open) => (
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="text-fg-muted hover:text-danger ml-auto"
+                          aria-label={`Delete ${task.title}`}
+                          onClick={open}
+                        >
+                          <Trash2 aria-hidden />
+                        </Button>
+                      )}
+                    />
                   </div>
                 </li>
               );
@@ -171,14 +212,16 @@ export function TaskList({
         </div>
       )}
 
-      <Button
-        size="icon"
-        aria-label="Add task"
-        onClick={() => setCreating(true)}
-        className="shadow-pop fixed right-4 bottom-24 z-30 size-14 rounded-full [&_svg]:size-6"
-      >
-        <Plus aria-hidden />
-      </Button>
+      {readOnly ? null : (
+        <Button
+          size="icon"
+          aria-label="Add task"
+          onClick={() => setCreating(true)}
+          className="shadow-pop fixed right-4 bottom-24 z-30 size-14 rounded-full [&_svg]:size-6"
+        >
+          <Plus aria-hidden />
+        </Button>
+      )}
 
       {creating ? (
         <TaskSheet
@@ -201,5 +244,30 @@ export function TaskList({
         />
       ) : null}
     </>
+  );
+}
+
+/** The tappable part of a card (opens the editor), or plain content on past days. */
+function CardBody({
+  readOnly,
+  task,
+  onEdit,
+  children,
+}: {
+  readOnly: boolean;
+  task: TaskView;
+  onEdit: () => void;
+  children: ReactNode;
+}) {
+  if (readOnly) return <div>{children}</div>;
+  return (
+    <button
+      type="button"
+      onClick={onEdit}
+      className="block w-full cursor-pointer text-left"
+      aria-label={`Edit ${task.title}`}
+    >
+      {children}
+    </button>
   );
 }
