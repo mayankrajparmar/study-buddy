@@ -155,15 +155,29 @@ Push notifications work on `http://localhost` in Chrome (it counts as a secure o
 curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/dispatch
 ```
 
+## Updating
+
+Pull the latest code (or merge the new release into your fork), then apply any new migrations **before** the new version goes live, using the session pooler string:
+
+```bash
+git pull
+npm install
+npm run db:migrate
+```
+
+Vercel redeploys on push. Migrations only add tables and columns, so the old version keeps working while you update.
+
 ## Troubleshooting
 
-| Problem                                                                   | Fix                                                                                                                                                                                          |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The app won't start and lists environment errors                          | A variable is missing or invalid. The message names each one. Compare with `.env.example`.                                                                                                   |
-| No notifications arrive                                                   | Check the cron job's history on cron-job.org (it should return `200`), and that **Settings → Send a test** works. On Android, check that Chrome's notifications aren't blocked for the site. |
-| Pages stay on the grey loading screen, or the logs show `CONNECT_TIMEOUT` | Update to the latest version (it fixes this), check Fluid compute is on, and use the transaction pooler (port 6543) string for `DATABASE_URL`.                                               |
-| Login says "log in from the app's main address"                           | You opened a deployment-specific URL (like `study-buddy-abc123-you.vercel.app`). Open the URL in `APP_URL`, or update `APP_URL` to the address you use and redeploy.                         |
-| Login says "the server hit a problem"                                     | Open Vercel → **Logs** and try again. The error names the missing or invalid variable. Fix it in Settings → Environment Variables and redeploy.                                              |
-| "Too many attempts" at login                                              | Login is limited to 5 tries per 15 minutes. Wait, or reset the password from the terminal.                                                                                                   |
-| Migrations hang or fail on Supabase                                       | Use the **session pooler** (port 5432) string for `db:migrate`, not the transaction pooler.                                                                                                  |
-| AI messages never appear                                                  | AI is used for repeat, shout and grouped reminders. Check the server logs for `[messages]` warnings: a bad key or model falls back to templates.                                             |
+| Problem                                                                   | Fix                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The app won't start and lists environment errors                          | A variable is missing or invalid. The message names each one. Compare with `.env.example`.                                                                                                               |
+| No notifications arrive                                                   | Check the cron job's history on cron-job.org (it should return `200`), and that **Settings → Send a test** works. On Android, check that Chrome's notifications aren't blocked for the site.             |
+| Pages stay on the grey loading screen, or the logs show `CONNECT_TIMEOUT` | Update to the latest version (it fixes this), check Fluid compute is on, and use the transaction pooler (port 6543) string for `DATABASE_URL`.                                                           |
+| Login says "log in from the app's main address"                           | You opened a deployment-specific URL (like `study-buddy-abc123-you.vercel.app`). Open the URL in `APP_URL`, or update `APP_URL` to the address you use and redeploy.                                     |
+| Login says "the server hit a problem"                                     | Open Vercel → **Logs** and try again. The error names the missing or invalid variable. Fix it in Settings → Environment Variables and redeploy.                                                          |
+| "Too many attempts" at login                                              | Login is limited to 5 tries per 15 minutes. Wait, or reset the password from the terminal.                                                                                                               |
+| Migrations hang or fail on Supabase                                       | Use the **session pooler** (port 5432) string for `db:migrate`, not the transaction pooler.                                                                                                              |
+| No morning briefing or evening check-in                                   | Check they're on in **Settings** and outside quiet hours. A briefing that can't go out within 3 hours of its time is skipped for the day; a check-in is skipped on a day with nothing planned.           |
+| Pages fail with `column … does not exist` after updating                  | Run `npm run db:migrate` against your database (see **Updating**).                                                                                                                                       |
+| AI messages never appear                                                  | AI is used for repeat, shout and grouped reminders, briefings, check-ins, pep talks, splits and goal plans. Check the server logs for `[messages]` warnings: a bad key or model falls back to templates. |
