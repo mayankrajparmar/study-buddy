@@ -19,6 +19,9 @@ export type Settings = {
   quietStart: string | null;
   quietEnd: string | null;
   dailyCap: number | null;
+  /** Morning briefing and evening check-in times "HH:mm"; null = off. */
+  briefingTime: string | null;
+  checkinTime: string | null;
   onboarded: boolean;
 };
 

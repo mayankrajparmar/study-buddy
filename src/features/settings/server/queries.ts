@@ -17,6 +17,8 @@ export function rowToSettings(row: SettingsRow): Settings {
     quietStart: row.quietStart ? toHHmm(row.quietStart) : null,
     quietEnd: row.quietEnd ? toHHmm(row.quietEnd) : null,
     dailyCap: row.dailyCap,
+    briefingTime: row.briefingTime ? toHHmm(row.briefingTime) : null,
+    checkinTime: row.checkinTime ? toHHmm(row.checkinTime) : null,
     onboarded: row.onboardedAt !== null,
   };
 }
