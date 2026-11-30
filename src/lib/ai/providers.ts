@@ -1,5 +1,13 @@
 import "server-only";
 import { env } from "@/lib/env";
+import {
+  buildChatRequest,
+  DEFAULT_MAX_TOKENS,
+  explainAiError,
+  PROVIDER_PRESETS,
+  type ChatMessage,
+  type ProviderId,
+} from "./request";
 
 /**
  * A minimal OpenAI-compatible chat client. Gemini, Groq and OpenRouter all
@@ -7,9 +15,19 @@ import { env } from "@/lib/env";
  * switching providers is a config change.
  */
 
-export type ProviderId = "gemini" | "groq" | "openrouter";
+export type { ChatMessage, ProviderId };
 
-export type ChatMessage = { role: "system" | "user"; content: string };
+export class AiRequestError extends Error {
+  constructor(
+    readonly provider: ProviderId,
+    readonly status: number | null,
+    detail: string,
+  ) {
+    super(
+      `${provider} ${status ?? "no response"}: ${explainAiError(status, detail)} ${detail.slice(0, 200)}`.trim(),
+    );
+  }
+}
 
 export interface AiProvider {
   id: ProviderId;
@@ -20,50 +38,46 @@ export interface AiProvider {
   ): Promise<string>;
 }
 
-const PRESETS: Record<ProviderId, { baseUrl: string; defaultModel?: string }> = {
-  gemini: {
-    baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
-    // Alias that tracks Google's current Flash model, so it doesn't go stale.
-    defaultModel: "gemini-flash-latest",
-  },
-  groq: { baseUrl: "https://api.groq.com/openai/v1", defaultModel: "openai/gpt-oss-20b" },
-  // OpenRouter's free models change often, so the model must be set explicitly.
-  openrouter: { baseUrl: "https://openrouter.ai/api/v1" },
-};
-
-function createProvider(
+export function createProvider(
   id: ProviderId,
   apiKey: string,
   model: string | undefined,
 ): AiProvider | null {
-  const preset = PRESETS[id];
+  const preset = PROVIDER_PRESETS[id];
   const resolvedModel = model ?? preset.defaultModel;
   if (!resolvedModel) return null;
 
   return {
     id,
     model: resolvedModel,
-    async complete(messages, { timeoutMs = 5000, maxTokens = 300 } = {}) {
-      const response = await fetch(`${preset.baseUrl}/chat/completions`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-        body: JSON.stringify({
-          model: resolvedModel,
-          messages,
-          max_tokens: maxTokens,
-          temperature: 0.9,
-        }),
-        signal: AbortSignal.timeout(timeoutMs),
-      });
+    async complete(messages, { timeoutMs = 7000, maxTokens = DEFAULT_MAX_TOKENS } = {}) {
+      let response: Response;
+      try {
+        response = await fetch(`${preset.baseUrl}/chat/completions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify(buildChatRequest(id, resolvedModel, messages, maxTokens)),
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+      } catch (error) {
+        throw new AiRequestError(id, null, (error as Error).message);
+      }
       if (!response.ok) {
         const detail = await response.text().catch(() => "");
-        throw new Error(`${id} responded ${response.status}: ${detail.slice(0, 200)}`);
+        throw new AiRequestError(id, response.status, detail);
       }
       const data = (await response.json()) as {
-        choices?: { message?: { content?: string | null } }[];
+        choices?: { message?: { content?: string | null }; finish_reason?: string }[];
       };
-      const text = data.choices?.[0]?.message?.content?.trim();
-      if (!text) throw new Error(`${id} returned an empty message`);
+      const choice = data.choices?.[0];
+      const text = choice?.message?.content?.trim();
+      if (!text) {
+        throw new AiRequestError(
+          id,
+          response.status,
+          `empty reply (finish_reason: ${choice?.finish_reason ?? "unknown"}); the model may have used its whole token budget thinking`,
+        );
+      }
       return text;
     },
   };

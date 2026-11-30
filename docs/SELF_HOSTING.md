@@ -103,13 +103,34 @@ Add a task a few minutes from now and wait for the reminder. Try the **Done / Sn
 
 ## 8. Optional: AI messages
 
-Without a key, Study Buddy uses its built-in persona messages. For AI-written, context-aware messages, add a free key:
+Without a key, Study Buddy uses its built-in persona messages. With a free key, AI writes the repeat, shout and grouped reminders using the task, subject and how often you've skipped it. Start reminders always use templates, to save quota.
+
+**1. Get a key**
 
 | Provider      | Get a key                                                        | `.env`                                                                   |
 | ------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Google Gemini | [aistudio.google.com](https://aistudio.google.com) → Get API key | `AI_PROVIDER=gemini`, `AI_API_KEY=...`                                   |
-| Groq          | [console.groq.com](https://console.groq.com) → API Keys          | `AI_PROVIDER=groq`, `AI_API_KEY=...`                                     |
-| OpenRouter    | [openrouter.ai](https://openrouter.ai) → Keys                    | `AI_PROVIDER=openrouter`, `AI_API_KEY=...`, `AI_MODEL=<a ":free" model>` |
+| Google Gemini | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | `AI_PROVIDER=gemini`, `AI_API_KEY=...`                                   |
+| Groq          | [console.groq.com/keys](https://console.groq.com/keys)           | `AI_PROVIDER=groq`, `AI_API_KEY=...`                                     |
+| OpenRouter    | [openrouter.ai/keys](https://openrouter.ai/keys)                 | `AI_PROVIDER=openrouter`, `AI_API_KEY=...`, `AI_MODEL=<a ":free" model>` |
+
+Free limits are small and change often; check yours in the provider's console (for Gemini: AI Studio → Rate limits). Adding a second provider as a fallback (`AI_FALLBACK_PROVIDER`, `AI_FALLBACK_API_KEY`) keeps AI messages going when the first runs out. A good setup is Gemini first, Groq as the fallback.
+
+**2. Test it on your computer**
+
+```bash
+npm run ai:test
+```
+
+This sends one sample reminder through each provider and prints the reply, or a plain-language reason it failed (bad key, unknown model, quota reached, timeout).
+
+**3. Add the same values to Vercel** and redeploy. AI-written reminders show an **AI** badge in the Alerts tab.
+
+Free tiers may use prompts to improve the provider's models, so Study Buddy sends only task titles, subjects, skip counts, persona settings and your first name. If AI fails for any reason, the built-in messages are used, so a reminder is never lost.
+
+------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Google Gemini | [aistudio.google.com](https://aistudio.google.com) → Get API key | `AI_PROVIDER=gemini`, `AI_API_KEY=...` |
+| Groq | [console.groq.com](https://console.groq.com) → API Keys | `AI_PROVIDER=groq`, `AI_API_KEY=...` |
+| OpenRouter | [openrouter.ai](https://openrouter.ai) → Keys | `AI_PROVIDER=openrouter`, `AI_API_KEY=...`, `AI_MODEL=<a ":free" model>` |
 
 You can add a second provider as a fallback with `AI_FALLBACK_PROVIDER`, `AI_FALLBACK_API_KEY` and `AI_FALLBACK_MODEL`. Free tiers have daily limits and may use prompts for training, so Study Buddy sends only task titles, subjects, skip counts, persona settings and your first name. Start reminders always use templates, to save quota.
 

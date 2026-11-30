@@ -20,7 +20,7 @@ export async function composeMessage(
     const prompt = buildPrompt(ctx);
     for (const provider of aiProviders()) {
       try {
-        const reply = await provider.complete(prompt, { timeoutMs: 5000 });
+        const reply = await provider.complete(prompt);
         const parsed = parseReply(reply);
         if (parsed)
           return { ...parsed, source: "ai", provider: `${provider.id}:${provider.model}` };
