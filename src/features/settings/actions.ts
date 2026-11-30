@@ -7,6 +7,7 @@ import { composeMessage } from "@/features/messages/compose";
 import { countSubscriptions, deliverNotification } from "@/features/notifications/server/push";
 import { rescheduleUserTasks } from "@/features/tasks/server/service";
 import { db, schema } from "@/lib/db/client";
+import { deleteAllActivity } from "./server/data";
 import { ensureSettings } from "./server/queries";
 import { settingsInputSchema } from "./validation";
 
@@ -83,4 +84,12 @@ export async function sendTestNotificationAction(): Promise<SettingsResult> {
   if (delivered === 0)
     return { ok: false, error: "Couldn't reach any device. Turn notifications off and on again." };
   return { ok: true, message: `Test sent to ${delivered} device${delivered === 1 ? "" : "s"}` };
+}
+
+/** Delete all tasks, repeating tasks, goals and alerts; keep the account and settings. */
+export async function deleteAllActivityAction(): Promise<SettingsResult> {
+  const user = await requireUser();
+  await deleteAllActivity(user.id);
+  refresh();
+  return { ok: true, message: "All tasks, goals and alerts deleted" };
 }
