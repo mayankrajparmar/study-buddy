@@ -24,7 +24,7 @@ describe("createProvider", () => {
     expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
     expect(init.headers.Authorization).toBe("Bearer key-123");
     expect(JSON.parse(init.body)).toMatchObject({
-      model: "gemini-flash-latest",
+      model: "gemini-flash-lite-latest",
       reasoning_effort: "low",
       max_tokens: 1024,
     });

@@ -58,19 +58,49 @@ export function buildPrompt(ctx: MessageContext) {
   ];
 }
 
-/** Pull {title, body} out of a model reply, tolerating code fences or extra text. */
-export function parseReply(text: string): { title: string; body: string } | null {
-  const match = text.match(/\{[\s\S]*\}/);
-  if (!match) return null;
+type Reply = { title: string; body: string };
+
+function readFields(candidate: string): { title?: unknown; body?: unknown } | null {
   try {
-    const parsed = JSON.parse(match[0]) as { title?: unknown; body?: unknown };
-    const title = typeof parsed.title === "string" ? parsed.title.trim() : "";
-    const body = typeof parsed.body === "string" ? parsed.body.trim() : "";
-    if (!title || !body) return null;
-    if (title.length > TITLE_MAX || body.length > BODY_MAX) return null;
-    if (/[ऀ-ॿ]/.test(title + body)) return null; // Devanagari slipped in
-    return { title, body };
+    return JSON.parse(candidate) as { title?: unknown; body?: unknown };
   } catch {
     return null;
   }
+}
+
+/** Last resort for JSON a model got slightly wrong: pick the two string fields out directly. */
+function extractFields(text: string): { title?: string; body?: string } {
+  const field = (name: string) => {
+    const match = text.match(new RegExp(`"${name}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`));
+    if (!match) return undefined;
+    try {
+      return JSON.parse(`"${match[1]}"`) as string;
+    } catch {
+      return match[1];
+    }
+  };
+  return { title: field("title"), body: field("body") };
+}
+
+/**
+ * Pull {title, body} out of a model reply. Models often wrap JSON in code
+ * fences, add text around it or leave a trailing comma, so this is forgiving
+ * about the format but strict about the content.
+ */
+export function parseReply(text: string): Reply | null {
+  const match = text.match(/\{[\s\S]*\}/);
+  if (!match) return null;
+  const raw = match[0];
+  const parsed =
+    readFields(raw) ??
+    // Trailing commas: {"title": "…", "body": "…",}
+    readFields(raw.replace(/,\s*([}\]])/g, "$1")) ??
+    extractFields(raw);
+
+  const title = typeof parsed.title === "string" ? parsed.title.trim() : "";
+  const body = typeof parsed.body === "string" ? parsed.body.trim() : "";
+  if (!title || !body) return null;
+  if (title.length > TITLE_MAX || body.length > BODY_MAX) return null;
+  if (/[\u0900-\u097F]/.test(title + body)) return null; // Devanagari slipped in
+  return { title, body };
 }

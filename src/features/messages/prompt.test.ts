@@ -16,6 +16,22 @@ describe("parseReply", () => {
     });
   });
 
+  it("accepts a trailing comma (a real Gemini reply)", () => {
+    const reply = `{
+  "title": "Mayank! Wifi ka switch haath mein hai!",
+  "body": "Sharma ji ka beta graph mein PhD kar liya aur tumhara DSA task 3 baar skip hua! Arey rulaoge kya? App khol aur abhi shuru ho ja!",
+}`;
+    expect(parseReply(reply)).toEqual({
+      title: "Mayank! Wifi ka switch haath mein hai!",
+      body: "Sharma ji ka beta graph mein PhD kar liya aur tumhara DSA task 3 baar skip hua! Arey rulaoge kya? App khol aur abhi shuru ho ja!",
+    });
+  });
+
+  it("picks the fields out of otherwise broken JSON", () => {
+    const reply = '{"title": "Uth jao!", "body": "DSA abhi shuru karo. Chalo!" extra junk}';
+    expect(parseReply(reply)).toEqual({ title: "Uth jao!", body: "DSA abhi shuru karo. Chalo!" });
+  });
+
   it("rejects missing fields, overlong text and Devanagari", () => {
     expect(parseReply('{"title":"Go"}')).toBeNull();
     expect(parseReply(`{"title":"Go","body":"${"a".repeat(400)}"}`)).toBeNull();
