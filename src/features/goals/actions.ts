@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/features/auth/server/session";
 import { goalInputSchema, MAX_SESSIONS } from "./plan";
-import { previewGoalPlan, saveGoalPlan, setGoalStatus } from "./server/service";
+import { deleteGoal, previewGoalPlan, saveGoalPlan, setGoalStatus } from "./server/service";
 
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
@@ -71,4 +71,11 @@ export async function setGoalStatusAction(goalId: string, status: unknown) {
     z.enum(["active", "done", "archived"]).parse(status),
   );
   refresh();
+}
+
+export async function deleteGoalAction(goalId: string): Promise<{ ok: boolean }> {
+  const user = await requireUser();
+  await deleteGoal(user.id, z.uuid().parse(goalId));
+  refresh();
+  return { ok: true };
 }

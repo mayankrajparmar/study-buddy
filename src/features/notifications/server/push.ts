@@ -223,3 +223,12 @@ export async function listRecentNotifications(
     delivered: r.delivered,
   }));
 }
+
+/** Clear the user's alert history. */
+export async function clearNotifications(userId: string): Promise<number> {
+  const rows = await db()
+    .delete(schema.notifications)
+    .where(eq(schema.notifications.userId, userId))
+    .returning({ id: schema.notifications.id });
+  return rows.length;
+}

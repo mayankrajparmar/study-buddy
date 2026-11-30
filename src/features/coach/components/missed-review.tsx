@@ -4,6 +4,8 @@ import { CalendarClock, LoaderCircle, Scissors, Trash2 } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { InlineConfirm } from "@/components/ui/inline-confirm";
+import { deleteTaskAction } from "@/features/tasks/actions";
 import { Field, Input } from "@/components/ui/field";
 import { Sheet } from "@/components/ui/sheet";
 import { formatDayLabel, formatTime } from "@/lib/time";
@@ -298,6 +300,35 @@ function ReviewItem({ item, onDone }: { item: MissedReviewItem; onDone: () => vo
         <Button variant="ghost" disabled={saving} onClick={() => submit("drop")}>
           <Trash2 aria-hidden /> Drop it, it doesn&apos;t matter now
         </Button>
+        <InlineConfirm
+          message="Delete this task completely?"
+          detail="For test tasks: it's removed from your history and doesn't count as missed."
+          options={[
+            {
+              label: "Delete",
+              onConfirm: async () => {
+                const result = await deleteTaskAction(item.id, false);
+                if (!result.ok) {
+                  toast.error(result.error);
+                  return false;
+                }
+                toast.success("Task deleted");
+                onDone();
+                return true;
+              },
+            },
+          ]}
+          trigger={(open) => (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={open}
+              className="text-fg-muted hover:text-danger mx-auto cursor-pointer text-sm underline-offset-4 hover:underline"
+            >
+              It was a test, delete it
+            </button>
+          )}
+        />
       </div>
     </div>
   );
