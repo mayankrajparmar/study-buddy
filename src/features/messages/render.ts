@@ -21,21 +21,40 @@ function listTitles(tasks: MessageContext["tasks"]): string {
 }
 
 /** Fill {placeholders} from the context. */
+/** Kinds where {count} means "how many tasks" rather than "how many skips". */
+const COUNTS_TASKS = new Set<MessageContext["kind"]>(["grouped", "briefing"]);
+
 export function fill(template: string, ctx: MessageContext): string {
   const first = ctx.tasks[0];
   const values: Record<string, string> = {
     name: ctx.firstName,
     task: first?.title ?? "your task",
     subject: first?.subject ?? "study",
-    count: String(ctx.kind === "grouped" ? ctx.tasks.length : ctx.recentSkips),
+    count: String(COUNTS_TASKS.has(ctx.kind) ? ctx.tasks.length : ctx.recentSkips),
     tasks: listTitles(ctx.tasks),
+    done: String(ctx.day?.done ?? 0),
+    total: String(ctx.day?.total ?? 0),
+    missed: String(ctx.day?.missedYesterday ?? 0),
+    streak: String(ctx.day?.streak ?? 0),
   };
   return template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 }
 
+/** Whether a template line makes sense for this context. */
+function fits(line: string, ctx: MessageContext): boolean {
+  const has = (key: string) => line.includes(`{${key}}`);
+  if (has("subject") && !ctx.tasks[0]?.subject) return false;
+  if (has("count") && !COUNTS_TASKS.has(ctx.kind) && ctx.recentSkips < 2) return false;
+  if (has("tasks") && ctx.tasks.length === 0) return false;
+  if ((has("done") || has("total")) && !ctx.day?.total) return false;
+  if (has("missed") && !ctx.day?.missedYesterday) return false;
+  if (has("streak") && (ctx.day?.streak ?? 0) < 2) return false;
+  return true;
+}
+
 /**
  * Pick a template for the context. Lines that would read oddly are skipped:
- * no "{subject}" without a subject, no skip counts below 2.
+ * no "{subject}" without a subject, no skip counts below 2, no "0 days in a row".
  */
 export function renderTemplate(
   ctx: MessageContext,
@@ -45,11 +64,7 @@ export function renderTemplate(
   const language = ctx.language === "mix" ? (random() < 0.5 ? "en" : "hinglish") : ctx.language;
   const templates = TEMPLATES[ctx.persona][language][ctx.kind];
 
-  const usable = templates.bodies.filter((body) => {
-    if (body.includes("{subject}") && !ctx.tasks[0]?.subject) return false;
-    if (body.includes("{count}") && ctx.kind !== "grouped" && ctx.recentSkips < 2) return false;
-    return true;
-  });
+  const usable = templates.bodies.filter((body) => fits(body, ctx));
   const fresh = usable.filter((body) => fill(body, ctx) !== options.avoidBody);
   const bodies = fresh.length ? fresh : usable.length ? usable : templates.bodies;
 

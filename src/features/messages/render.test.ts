@@ -15,7 +15,18 @@ const base: MessageContext = {
   recentSkips: 0,
 };
 
-const KINDS: MessageKind[] = ["start", "repeat", "shout", "grouped", "test", "greeting"];
+const KINDS: MessageKind[] = [
+  "start",
+  "repeat",
+  "shout",
+  "grouped",
+  "test",
+  "greeting",
+  "briefing",
+  "briefing_empty",
+  "checkin",
+  "pep",
+];
 
 describe("templates", () => {
   it("has at least one title and body for every persona, language and kind", () => {
@@ -42,11 +53,42 @@ describe("templates", () => {
 });
 
 describe("renderTemplate", () => {
+  it("never says '0 days in a row' or '0 missed'", () => {
+    for (let i = 0; i < 100; i++) {
+      const msg = renderTemplate({
+        ...base,
+        kind: i % 2 ? "checkin" : "briefing",
+        day: { done: 1, total: 3, missedYesterday: 0, streak: 0 },
+      });
+      expect(msg.body).not.toMatch(/\b0 (days|din)\b|\(0\)|\b0 (missed|chhoot)/);
+    }
+  });
+
+  it("leaves out the 'still open' line when everything is done", () => {
+    for (let i = 0; i < 50; i++) {
+      const msg = renderTemplate({
+        ...base,
+        kind: "checkin",
+        tasks: [],
+        day: { done: 3, total: 3, missedYesterday: 0, streak: 0 },
+      });
+      expect(msg.body).not.toMatch(/your task|Still open|baaki/i);
+    }
+  });
+
   it("fills every placeholder", () => {
     for (const persona of PERSONAS) {
       for (const kind of KINDS) {
         for (let i = 0; i < 20; i++) {
-          const msg = renderTemplate({ ...base, persona, kind, language: "mix", recentSkips: 3 });
+          const day = i % 2 ? { done: 2, total: 4, missedYesterday: 1, streak: 5 } : undefined;
+          const msg = renderTemplate({
+            ...base,
+            persona,
+            kind,
+            language: "mix",
+            recentSkips: 3,
+            day,
+          });
           expect(msg.title).not.toMatch(/\{\w+\}/);
           expect(msg.body).not.toMatch(/\{\w+\}/);
           expect(msg.title.length).toBeLessThanOrEqual(TITLE_MAX);

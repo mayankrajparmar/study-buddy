@@ -46,6 +46,42 @@ export const strictCoach: PersonaTemplates = {
         "{tasks}. Plan made. Now execute.",
       ],
     },
+    briefing: {
+      titles: ["Today's targets", "Morning brief", "Up and at it, {name}"],
+      bodies: [
+        "{count} tasks today: {tasks}. Execute.",
+        "Targets: {tasks}. First one starts on time.",
+        "{count} on the board today. No excuses.",
+        "Today: {tasks}. Plan made. Now deliver.",
+        "{count} today. {missed} missed yesterday. Not today.",
+      ],
+    },
+    briefing_empty: {
+      titles: ["No plan?", "Empty board"],
+      bodies: [
+        "Nothing planned today. Add at least one task. Now.",
+        "No targets, no progress. Plan one task.",
+        "Empty day. Fix it: add a task.",
+      ],
+    },
+    checkin: {
+      titles: ["Daily review", "Score for today", "Check-in, {name}"],
+      bodies: [
+        "{done}/{total} done. Plan tomorrow before bed.",
+        "Score: {done} of {total}. Set tomorrow's targets.",
+        "{done}/{total}. Still open: {tasks}. Finish or reschedule.",
+        "{streak}-day streak. Protect it. Plan tomorrow.",
+      ],
+    },
+    pep: {
+      titles: ["Reset, {name}"],
+      bodies: [
+        "Mood doesn't matter. Start for 10 minutes. Then decide.",
+        "Champions train on bad days too. Small session. Go.",
+        "Don't wait to feel ready. Start, and readiness follows.",
+        "You set this goal for a reason. Show up for it.",
+      ],
+    },
     test: {
       titles: ["Coach online"],
       bodies: ["Notifications work. Expect me on schedule."],
@@ -100,6 +136,42 @@ export const strictCoach: PersonaTemplates = {
         "{tasks}. List clear karo.",
         "Backlog: {tasks}. Sabse mushkil se shuru karo.",
         "{tasks}. Plan ban gaya. Ab execute.",
+      ],
+    },
+    briefing: {
+      titles: ["Aaj ke targets", "Morning brief", "Uth jao, {name}"],
+      bodies: [
+        "Aaj {count} kaam: {tasks}. Execute karo.",
+        "Targets: {tasks}. Pehla time pe shuru.",
+        "Aaj board pe {count} kaam. Koi bahana nahi.",
+        "Aaj: {tasks}. Plan ban gaya. Ab deliver karo.",
+        "Aaj {count}. Kal {missed} chhoote. Aaj nahi.",
+      ],
+    },
+    briefing_empty: {
+      titles: ["Plan nahi?", "Board khaali"],
+      bodies: [
+        "Aaj kuch plan nahi. Kam se kam ek task add karo. Abhi.",
+        "Target nahi, toh progress nahi. Ek task plan karo.",
+        "Khaali din. Theek karo: ek task add karo.",
+      ],
+    },
+    checkin: {
+      titles: ["Daily review", "Aaj ka score", "Check-in, {name}"],
+      bodies: [
+        "{done}/{total} done. Sone se pehle kal ka plan.",
+        "Score: {total} mein se {done}. Kal ke targets set karo.",
+        "{done}/{total}. Abhi baaki: {tasks}. Khatam ya reschedule.",
+        "{streak} din ka streak. Bachao. Kal ka plan banao.",
+      ],
+    },
+    pep: {
+      titles: ["Reset, {name}"],
+      bodies: [
+        "Mood se kuch nahi hota. 10 minute shuru karo. Phir decide.",
+        "Champion bure din pe bhi train karte hain. Chhota session. Chalo.",
+        "Ready feel hone ka wait mat karo. Shuru karo, ready ho jaoge.",
+        "Ye goal tumne kisi wajah se set kiya. Uske liye aao.",
       ],
     },
     test: {

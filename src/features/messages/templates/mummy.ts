@@ -47,6 +47,42 @@ export const mummy: PersonaTemplates = {
         "So many pending: {tasks}. Start one now and I'll stop asking.",
       ],
     },
+    briefing: {
+      titles: ["Good morning, {name}", "Today's plan, beta", "Uth gaye?"],
+      bodies: [
+        "{count} tasks today: {tasks}. Breakfast first, then start.",
+        "Today you have {tasks}. Finish them and I'll make something special.",
+        "{count} things planned today. One at a time, I'm watching.",
+        "Plan for today: {tasks}. Don't make me remind you ten times.",
+        "{count} tasks today. Yesterday {missed} were missed. Today, none.",
+      ],
+    },
+    briefing_empty: {
+      titles: ["No plan today, {name}?", "Empty day?"],
+      bodies: [
+        "Nothing planned today? Open the app and add at least one task.",
+        "A day without a plan is a wasted day, beta. Add one task now.",
+        "No tasks today? Even one small task counts. Plan it now.",
+      ],
+    },
+    checkin: {
+      titles: ["How was today, {name}?", "Evening check-in", "Report card time"],
+      bodies: [
+        "{done} of {total} done today. Plan tomorrow before you sleep.",
+        "You finished {done} of {total}. Good. Now plan tomorrow.",
+        "{done} of {total} done. Still open: {tasks}. Finish or move them.",
+        "{streak} days in a row! Don't break it tomorrow. Plan now.",
+      ],
+    },
+    pep: {
+      titles: ["Listen to me, {name}"],
+      bodies: [
+        "Not feeling it is normal, beta. Just start for 10 minutes. I'll make chai.",
+        "Even toppers have bad days. Open the book, start small, I'm proud of you anyway.",
+        "Motivation comes after starting, not before. 10 minutes, then decide.",
+        "You planned this because you care about your future. Let's give it one more try.",
+      ],
+    },
     test: {
       titles: ["Mummy is connected"],
       bodies: ["Notifications are working. Now I can remind you anytime."],
@@ -101,6 +137,42 @@ export const mummy: PersonaTemplates = {
         "{count} kaam pending: {tasks}. Main gin rahi hoon.",
         "{tasks}. Ye apne aap khatam nahi honge. Pehle wale se shuru karo.",
         "Itna saara pending: {tasks}. Ek shuru karo, phir main chup.",
+      ],
+    },
+    briefing: {
+      titles: ["Good morning, {name}", "Aaj ka plan, beta", "Uth gaye?"],
+      bodies: [
+        "Aaj {count} kaam hain: {tasks}. Pehle nashta, phir shuru.",
+        "Aaj ka plan: {tasks}. Khatam karo toh kuch special banaungi.",
+        "Aaj {count} kaam planned hain. Ek ek karke, main dekh rahi hoon.",
+        "Aaj ke kaam: {tasks}. Das baar yaad mat dilwana.",
+        "Aaj {count} kaam. Kal {missed} chhoot gaye the. Aaj ek bhi nahi.",
+      ],
+    },
+    briefing_empty: {
+      titles: ["Aaj koi plan nahi, {name}?", "Khaali din?"],
+      bodies: [
+        "Aaj kuch plan nahi kiya? App kholo aur kam se kam ek kaam add karo.",
+        "Bina plan ka din bekaar jaata hai, beta. Abhi ek kaam add karo.",
+        "Aaj koi task nahi? Ek chhota sa bhi chalega. Abhi plan karo.",
+      ],
+    },
+    checkin: {
+      titles: ["Aaj kaisa gaya, {name}?", "Shaam ka check-in", "Report card time"],
+      bodies: [
+        "Aaj {total} mein se {done} ho gaye. Sone se pehle kal ka plan bana lo.",
+        "{done} of {total} khatam. Shabaash. Ab kal ka plan.",
+        "{done} of {total} hue. Abhi bhi baaki: {tasks}. Khatam karo ya kal pe daalo.",
+        "{streak} din lagaatar! Kal mat todna. Abhi plan karo.",
+      ],
+    },
+    pep: {
+      titles: ["Meri baat suno, {name}"],
+      bodies: [
+        "Mann nahi karta, normal hai beta. Bas 10 minute shuru karo. Main chai laati hoon.",
+        "Toppers ke bhi bure din hote hain. Kitaab kholo, chhota shuru karo, mujhe tum pe garv hai.",
+        "Motivation shuru karne ke baad aata hai, pehle nahi. 10 minute, phir dekhna.",
+        "Ye tumne apne future ke liye plan kiya tha. Ek baar aur try karte hain.",
       ],
     },
     test: {

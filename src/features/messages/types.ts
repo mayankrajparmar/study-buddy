@@ -1,7 +1,17 @@
 import type { Language, Persona } from "@/features/settings/types";
 
 /** Kinds of message the app sends or shows. */
-export type MessageKind = "start" | "repeat" | "shout" | "grouped" | "test" | "greeting";
+export type MessageKind =
+  | "start"
+  | "repeat"
+  | "shout"
+  | "grouped"
+  | "test"
+  | "greeting"
+  | "briefing"
+  | "briefing_empty"
+  | "checkin"
+  | "pep";
 
 /** Template text for one kind: titles and bodies are picked independently. */
 export type KindTemplates = { titles: string[]; bodies: string[] };
@@ -23,6 +33,8 @@ export type MessageContext = {
   tasks: { title: string; subject: string | null }[];
   /** Times this task was skipped or missed in the last 7 days. */
   recentSkips: number;
+  /** Day summary for briefings and check-ins. */
+  day?: { done: number; total: number; missedYesterday: number; streak: number };
 };
 
 export type ComposedMessage = {

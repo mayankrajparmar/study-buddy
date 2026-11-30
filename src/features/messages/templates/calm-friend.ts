@@ -47,6 +47,42 @@ export const calmFriend: PersonaTemplates = {
         "{tasks}. Breathe, pick one, begin.",
       ],
     },
+    briefing: {
+      titles: ["Morning, {name}", "Here's today", "A fresh day"],
+      bodies: [
+        "{count} things today: {tasks}. One at a time.",
+        "Today's plan: {tasks}. Start with whichever feels easiest.",
+        "{count} tasks planned. You've got this.",
+        "Here's your day: {tasks}. Small steps count.",
+        "{count} today. A few slipped yesterday ({missed}); today is a fresh start.",
+      ],
+    },
+    briefing_empty: {
+      titles: ["Nothing planned yet", "Want to plan today?"],
+      bodies: [
+        "No tasks today yet. Want to add one small thing?",
+        "An empty plan is fine for a rest day. If not, add one task.",
+        "Nothing planned. Even 20 minutes of study counts.",
+      ],
+    },
+    checkin: {
+      titles: ["How did today go?", "Evening check-in", "Winding down, {name}"],
+      bodies: [
+        "{done} of {total} done today. Nice work. Want to plan tomorrow?",
+        "You finished {done} of {total}. That counts. Plan tomorrow when ready.",
+        "{done} of {total} done. Still open: {tasks}. Move them to tomorrow?",
+        "{streak} days in a row. Be proud of that.",
+      ],
+    },
+    pep: {
+      titles: ["It's okay, {name}"],
+      bodies: [
+        "Some days are heavy. Try just 10 minutes; you can stop after that.",
+        "You don't need motivation to start, just a small first step.",
+        "Be kind to yourself. Pick the easiest part and begin there.",
+        "Missing one day doesn't undo your progress. Let's try again.",
+      ],
+    },
     test: {
       titles: ["We're connected"],
       bodies: ["Notifications work. I'll check in at the right times."],
@@ -101,6 +137,42 @@ export const calmFriend: PersonaTemplates = {
         "{tasks}. Sab ek saath karne ki zarurat nahi.",
         "{count} kaam: {tasks}. Ek chhoti jeet se shuru karo.",
         "{tasks}. Saans lo, ek chuno, shuru karo.",
+      ],
+    },
+    briefing: {
+      titles: ["Morning, {name}", "Aaj ka din", "Naya din"],
+      bodies: [
+        "Aaj {count} kaam: {tasks}. Ek ek karke.",
+        "Aaj ka plan: {tasks}. Jo aasaan lage, wahan se shuru karo.",
+        "Aaj {count} kaam planned hain. Tum kar loge.",
+        "Aaj ka din: {tasks}. Chhote kadam bhi count hote hain.",
+        "Aaj {count}. Kal kuch chhoot gaye ({missed}); aaj naya start hai.",
+      ],
+    },
+    briefing_empty: {
+      titles: ["Abhi kuch plan nahi", "Aaj plan karein?"],
+      bodies: [
+        "Aaj abhi tak koi task nahi. Ek chhota sa add karein?",
+        "Rest day hai toh khaali plan theek hai. Warna ek task add karo.",
+        "Kuch plan nahi. 20 minute padhai bhi count hoti hai.",
+      ],
+    },
+    checkin: {
+      titles: ["Aaj kaisa raha?", "Shaam ka check-in", "Din khatam, {name}"],
+      bodies: [
+        "Aaj {total} mein se {done} ho gaye. Badhiya. Kal ka plan banayein?",
+        "{done} of {total} khatam kiye. Ye count hota hai. Kal ka plan jab ready ho.",
+        "{done} of {total} hue. Abhi baaki: {tasks}. Kal pe daal dein?",
+        "{streak} din lagaatar. Is pe garv karo.",
+      ],
+    },
+    pep: {
+      titles: ["Koi baat nahi, {name}"],
+      bodies: [
+        "Kuch din bhaari hote hain. Bas 10 minute try karo; phir ruk sakte ho.",
+        "Shuru karne ke liye motivation nahi, bas ek chhota kadam chahiye.",
+        "Apne saath narmi rakho. Sabse aasaan part chuno aur wahan se shuru karo.",
+        "Ek din chhootne se tumhari progress khatam nahi hoti. Phir try karte hain.",
       ],
     },
     test: {
