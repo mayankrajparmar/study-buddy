@@ -35,6 +35,10 @@ type FormState = {
   quietEnd: string;
   dailyCapEnabled: boolean;
   dailyCap: number;
+  briefingEnabled: boolean;
+  briefingTime: string;
+  checkinEnabled: boolean;
+  checkinTime: string;
   timezone: string;
 };
 
@@ -63,6 +67,10 @@ export function SettingsForm({
     quietEnd: settings.quietEnd ?? "06:00",
     dailyCapEnabled: settings.dailyCap !== null,
     dailyCap: settings.dailyCap ?? 12,
+    briefingEnabled: settings.briefingTime !== null,
+    briefingTime: settings.briefingTime ?? "08:00",
+    checkinEnabled: settings.checkinTime !== null,
+    checkinTime: settings.checkinTime ?? "21:30",
     timezone: settings.timezone,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -79,7 +87,12 @@ export function SettingsForm({
   function save() {
     startTransition(async () => {
       const result = await saveSettingsAction(
-        { ...form, dailyCap: form.dailyCapEnabled ? form.dailyCap : null },
+        {
+          ...form,
+          dailyCap: form.dailyCapEnabled ? form.dailyCap : null,
+          briefingTime: form.briefingEnabled ? form.briefingTime : null,
+          checkinTime: form.checkinEnabled ? form.checkinTime : null,
+        },
         { completeOnboarding },
       );
       if (result.ok) {
@@ -241,6 +254,27 @@ export function SettingsForm({
               />
             ) : null}
           </div>
+
+          <DailyMessageField
+            id="briefing"
+            label="Morning briefing"
+            hint="Today's plan, and anything that slipped yesterday."
+            enabled={form.briefingEnabled}
+            time={form.briefingTime}
+            error={errors.briefingTime}
+            onEnabledChange={(v) => set("briefingEnabled", v)}
+            onTimeChange={(v) => set("briefingTime", v)}
+          />
+          <DailyMessageField
+            id="checkin"
+            label="Evening check-in"
+            hint="How the day went, and a nudge to plan tomorrow."
+            enabled={form.checkinEnabled}
+            time={form.checkinTime}
+            error={errors.checkinTime}
+            onEnabledChange={(v) => set("checkinEnabled", v)}
+            onTimeChange={(v) => set("checkinTime", v)}
+          />
         </>
       ) : null}
 
@@ -265,5 +299,50 @@ export function SettingsForm({
         {submitLabel}
       </Button>
     </form>
+  );
+}
+
+/** A once-a-day message with an on/off switch and a time. */
+function DailyMessageField({
+  id,
+  label,
+  hint,
+  enabled,
+  time,
+  error,
+  onEnabledChange,
+  onTimeChange,
+}: {
+  id: string;
+  label: string;
+  hint: string;
+  enabled: boolean;
+  time: string;
+  error?: string;
+  onEnabledChange: (enabled: boolean) => void;
+  onTimeChange: (time: string) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <label htmlFor={id} className="font-display text-sm font-semibold">
+            {label}
+          </label>
+          <p className="text-fg-muted text-sm">{hint}</p>
+        </div>
+        <Switch id={id} checked={enabled} onCheckedChange={onEnabledChange} />
+      </div>
+      {enabled ? (
+        <Field label="Send at" htmlFor={`${id}-time`} error={error}>
+          <Input
+            id={`${id}-time`}
+            type="time"
+            value={time}
+            onChange={(e) => onTimeChange(e.target.value)}
+          />
+        </Field>
+      ) : null}
+    </div>
   );
 }

@@ -25,6 +25,7 @@ export const taskStatusEnum = pgEnum("task_status", [
   "missed",
 ]);
 export const recurrencePatternEnum = pgEnum("recurrence_pattern", ["daily", "weekdays", "weekly"]);
+export const goalStatusEnum = pgEnum("goal_status", ["active", "done", "archived"]);
 export const messageSourceEnum = pgEnum("message_source", ["template", "ai"]);
 export const notificationActionEnum = pgEnum("notification_action", [
   "done",
@@ -61,6 +62,12 @@ export const userSettings = pgTable("user_settings", {
   /** Max reminders per local day across all tasks; null means no cap. */
   dailyCap: smallint("daily_cap"),
   onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
+  /** Morning briefing and evening check-in, local "HH:mm"; null = off. */
+  briefingTime: time("briefing_time").default("08:00"),
+  checkinTime: time("checkin_time").default("21:30"),
+  /** Local dates they were last sent, so each goes out once a day. */
+  lastBriefingOn: date("last_briefing_on"),
+  lastCheckinOn: date("last_checkin_on"),
   ...timestamps,
 });
 
@@ -97,6 +104,17 @@ export const recurrenceRules = pgTable("recurrence_rules", {
   ...timestamps,
 });
 
+export const goals = pgTable("goals", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: userId(),
+  title: text("title").notNull(),
+  subjectId: uuid("subject_id").references(() => subjects.id, { onDelete: "set null" }),
+  /** Local date the goal should be finished by. */
+  deadline: date("deadline").notNull(),
+  status: goalStatusEnum("status").notNull().default("active"),
+  ...timestamps,
+});
+
 export const tasks = pgTable(
   "tasks",
   {
@@ -106,6 +124,9 @@ export const tasks = pgTable(
     recurrenceRuleId: uuid("recurrence_rule_id").references(() => recurrenceRules.id, {
       onDelete: "set null",
     }),
+    goalId: uuid("goal_id").references(() => goals.id, { onDelete: "set null" }),
+    /** The missed task this one was rescheduled or split from. */
+    sourceTaskId: uuid("source_task_id"),
     title: text("title").notNull(),
     notes: text("notes"),
     /** Local calendar date in the user's time zone. */
@@ -125,11 +146,15 @@ export const tasks = pgTable(
     /** Set while a dispatcher run is working on the task, so runs never double-send. */
     claimedAt: timestamp("claimed_at", { withTimezone: true }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
+    /** Why it was missed or skipped: cant_today, no_time, too_hard, forgot, not_feeling, dropped. */
     missReason: text("miss_reason"),
+    /** When a missed task was dealt with in the review (rescheduled, split or dropped). */
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
     ...timestamps,
   },
   (t) => [
     index("tasks_user_date_idx").on(t.userId, t.date),
+    index("tasks_goal_idx").on(t.goalId),
     index("tasks_due_idx")
       .on(t.nextReminderAt)
       .where(sql`${t.status} in ('upcoming', 'reminding')`),

@@ -20,6 +20,10 @@ It's an installable web app (PWA) for Android and desktop. It's self-hosted and 
 - **Reminders that don't give up.** Each task reminds you at its start time, then again at the interval you choose (1, 2, 3, 4 or 8 hours, or custom; never more than once an hour) until you mark it done.
 - **Escalation with personality.** Each repeat goes up a level: gentle, then firm, sharper, then a full shout. An intensity setting from 1 to 5 decides how dramatic it gets.
 - **Answer from the notification.** Tap **Done**, **Snooze 1 h** or **Can't today** without opening the app.
+- **A coach, not just an alarm.** When tasks slip, it asks why (no time, too hard, forgot, didn't feel like it) and helps you fix it: a better slot, a split into smaller parts, a pep talk, or dropping it.
+- **Goals become plans.** Give it a target and a deadline ("Finish DBMS unit 3 by the 14th") and it lays out daily sessions you can edit before saving.
+- **Streaks and progress.** A streak with one free pass a week ("Can't today" never breaks it), completion by week, what you miss most, and how many tasks you really finish in a day, so Plan can warn you when a day is overloaded.
+- **Morning briefing and evening check-in** at times you choose: today's plan, then how the day went.
 - **Respects your time.** Quiet hours, an optional daily limit, and an end of day: unfinished tasks are marked missed when your quiet hours start.
 - **AI optional.** Messages come from built-in English and Hinglish templates. Add a free Gemini or Groq key and the AI writes context-aware ones instead, falling back to the templates if it fails.
 - **Private by design.** You run your own copy. There's no sign-up page; you create the accounts.
@@ -70,17 +74,17 @@ npm run dev                   # http://localhost:3000
 
 ## Scripts
 
-| Command                              | What it does                                              |
-| ------------------------------------ | --------------------------------------------------------- |
-| `npm run dev`                        | Start the development server                              |
-| `npm run build` / `npm start`        | Production build and server                               |
-| `npm test`                           | Unit tests (reminder rules, recurrence, messages, tokens) |
-| `npm run lint` / `npm run typecheck` | ESLint and TypeScript checks                              |
-| `npm run db:migrate`                 | Apply database migrations                                 |
-| `npm run db:generate`                | Create a migration after changing the schema              |
-| `npm run user:create`                | Create an account (the only way to add one)               |
-| `npm run user:reset-password`        | Set a new password and sign out that account's sessions   |
-| `npm run user:list`                  | List accounts                                             |
+| Command                              | What it does                                            |
+| ------------------------------------ | ------------------------------------------------------- |
+| `npm run dev`                        | Start the development server                            |
+| `npm run build` / `npm start`        | Production build and server                             |
+| `npm test`                           | Unit tests (reminder rules, streaks, plans, messages)   |
+| `npm run lint` / `npm run typecheck` | ESLint and TypeScript checks                            |
+| `npm run db:migrate`                 | Apply database migrations                               |
+| `npm run db:generate`                | Create a migration after changing the schema            |
+| `npm run user:create`                | Create an account (the only way to add one)             |
+| `npm run user:reset-password`        | Set a new password and sign out that account's sessions |
+| `npm run user:list`                  | List accounts                                           |
 
 ## Project structure
 
@@ -90,7 +94,10 @@ src/
 ├─ features/
 │  ├─ auth/             # Better Auth config, session helpers, login form
 │  ├─ tasks/            # task service, recurrence, queries, task UI
-│  ├─ reminders/        # pure timing rules (tested) + the dispatcher
+│  ├─ reminders/        # pure timing rules (tested), the dispatcher, briefings
+│  ├─ coach/            # missed-task review: reasons, reschedule, split, pep talk
+│  ├─ goals/            # goal-to-plan: session dates, AI titles, goal list
+│  ├─ progress/         # streaks, capacity, weekly completion (pure + queries)
 │  ├─ messages/         # persona templates, AI prompt, composeMessage
 │  ├─ notifications/    # push subscriptions, delivery, history
 │  └─ settings/         # settings, first-run setup
@@ -101,7 +108,7 @@ src/
 ## Roadmap
 
 - [x] **P1, MVP:** tasks, plans, escalating reminders, personas, PWA, self-hosting
-- [ ] **P2, smart coach:** asking why a task was missed, reschedule or split it, goal-to-plan, streaks, progress dashboard, morning briefing and evening check-in
+- [x] **P2, smart coach:** asking why a task was missed, reschedule or split it, goal-to-plan, streaks, progress dashboard, morning briefing and evening check-in
 - [ ] **P3, study tools:** focus timer, spaced revision reminders, quizzes, weekly report card
 
 ## License

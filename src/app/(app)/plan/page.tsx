@@ -1,6 +1,11 @@
+import { Target, TriangleAlert } from "lucide-react";
+import Link from "next/link";
 import { Suspense } from "react";
 import { PageHeader, PageSkeleton } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
 import { requireUser } from "@/features/auth/server/session";
+import { dayCounts } from "@/features/progress/server/queries";
+import { isOverplanned, typicalDailyCapacity } from "@/features/progress/stats";
 import { getSettings } from "@/features/settings/server/queries";
 import { CopyUnfinishedButton } from "@/features/tasks/components/copy-unfinished-button";
 import { TaskList } from "@/features/tasks/components/task-list";
@@ -35,11 +40,14 @@ async function Plan({ searchParams }: { searchParams: PageProps<"/plan">["search
 
   const weekEnd = addDays(today, 6);
   const stripEnd = selected > weekEnd ? selected : weekEnd;
-  const [tasks, subjects, counts] = await Promise.all([
+  const [tasks, subjects, counts, history] = await Promise.all([
     listTasksForDate(user.id, selected),
     listSubjects(user.id),
     countTasksByDate(user.id, today, stripEnd),
+    dayCounts(user.id, addDays(today, -15), today),
   ]);
+  const capacity = typicalDailyCapacity(history, today);
+  const overplanned = isOverplanned(tasks.length, capacity);
 
   const days = dateRange(today, weekEnd).map((date) => ({
     date,
@@ -53,6 +61,13 @@ async function Plan({ searchParams }: { searchParams: PageProps<"/plan">["search
       <PageHeader
         title="Plan"
         subtitle="Plan ahead so tomorrow starts with a list, not a question."
+        action={
+          <Button asChild size="sm" variant="secondary">
+            <Link href="/goals">
+              <Target aria-hidden /> Goals
+            </Link>
+          </Button>
+        }
       />
       <WeekStrip days={days} selected={selected} today={today} />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -66,6 +81,19 @@ async function Plan({ searchParams }: { searchParams: PageProps<"/plan">["search
         </h2>
         {selected === tomorrow ? <CopyUnfinishedButton /> : null}
       </div>
+      {capacity !== null ? (
+        overplanned ? (
+          <p className="border-amber bg-amber-subtle mb-4 flex items-start gap-2 rounded-md border p-3 text-sm">
+            <TriangleAlert className="text-accent-text mt-0.5 size-4 shrink-0" aria-hidden />
+            {tasks.length} tasks planned, but you usually finish about {capacity}. Consider moving
+            some to another day.
+          </p>
+        ) : (
+          <p className="text-fg-muted mb-4 text-sm">
+            You usually finish about {capacity} tasks a day.
+          </p>
+        )
+      ) : null}
       <TaskList
         key={selected}
         tasks={tasks}

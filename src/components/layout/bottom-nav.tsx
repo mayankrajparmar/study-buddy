@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, CalendarDays, ListChecks, Settings } from "lucide-react";
+import { Bell, CalendarDays, ChartColumn, ListChecks, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const ITEMS = [
   { href: "/today", label: "Today", icon: ListChecks },
   { href: "/plan", label: "Plan", icon: CalendarDays },
+  { href: "/progress", label: "Progress", icon: ChartColumn },
   { href: "/notifications", label: "Alerts", icon: Bell },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

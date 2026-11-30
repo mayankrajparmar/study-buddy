@@ -19,6 +19,9 @@ export const settingsInputSchema = z
     quietStart: hhmm,
     quietEnd: hhmm,
     dailyCap: z.coerce.number().int().min(1).max(100).nullable(),
+    /** Morning briefing and evening check-in times; null switches them off. */
+    briefingTime: hhmm.nullable(),
+    checkinTime: hhmm.nullable(),
   })
   .refine((v) => !v.quietHoursEnabled || v.quietStart !== v.quietEnd, {
     message: "Quiet hours need different start and end times",

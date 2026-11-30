@@ -32,6 +32,11 @@ const KIND_RULES = {
   grouped: "Several tasks are due at once; mention them briefly.",
   test: "This is a test notification confirming reminders work.",
   greeting: "Greet the user on their task list screen.",
+  briefing: "Morning briefing: summarise today's planned tasks and push for a good start.",
+  briefing_empty: "Morning: nothing is planned today. Nudge the user to plan at least one task.",
+  checkin:
+    "Evening check-in: react to how many tasks were done today and ask them to plan tomorrow. 'tasks' are the ones still open.",
+  pep: "The user missed a task because they didn't feel like it. Give a short pep talk to try again.",
 } as const;
 
 /** System + user prompt for one notification. Only MessageContext fields are sent. */
@@ -50,6 +55,16 @@ export function buildPrompt(ctx: MessageContext) {
     first_name: ctx.firstName,
     tasks: ctx.tasks.map((t) => ({ title: t.title, subject: t.subject })),
     times_skipped_this_week: ctx.recentSkips,
+    ...(ctx.day
+      ? {
+          today: {
+            done: ctx.day.done,
+            planned: ctx.day.total,
+            missed_yesterday: ctx.day.missedYesterday,
+            streak_days: ctx.day.streak,
+          },
+        }
+      : {}),
   });
 
   return [
