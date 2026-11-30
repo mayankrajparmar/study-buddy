@@ -13,8 +13,9 @@ export const PROVIDER_PRESETS: Record<
 > = {
   gemini: {
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
-    // Alias that tracks Google's current Flash model, so it doesn't go stale.
-    defaultModel: "gemini-flash-latest",
+    // Tracks Google's current Flash-Lite: fast, plenty for short messages, and
+    // usually the most generous free quota. Pin an exact ID with AI_MODEL.
+    defaultModel: "gemini-flash-lite-latest",
     keyUrl: "https://aistudio.google.com/apikey",
   },
   groq: {
@@ -61,8 +62,9 @@ export function buildChatRequest(
 
 /** A plain-language hint for a failed AI call, for logs and `npm run ai:test`. */
 export function explainAiError(status: number | null, detail = ""): string {
-  if (status === 401 || status === 403)
+  if (status === 401 || status === 403 || (status === 400 && /api key/i.test(detail))) {
     return "The API key was rejected. Check AI_API_KEY (no quotes or spaces).";
+  }
   if (status === 404 || (status === 400 && /model/i.test(detail))) {
     return "The model wasn't found. Set AI_MODEL to a model ID your account can use.";
   }
@@ -70,6 +72,9 @@ export function explainAiError(status: number | null, detail = ""): string {
     return "Rate limit or daily free quota reached. Messages fall back to templates until it resets.";
   if (status === null)
     return "No response in time (timeout or network). Messages fall back to templates.";
+  if (status === 503) {
+    return "The model is overloaded right now. Try again later, or set another AI_MODEL or a fallback provider.";
+  }
   if (status >= 500) return "The provider had a temporary error. Messages fall back to templates.";
   return "The provider refused the request.";
 }

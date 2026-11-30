@@ -5,7 +5,7 @@ const messages = [{ role: "user" as const, content: "hi" }];
 
 describe("buildChatRequest", () => {
   it("keeps Gemini's thinking low and leaves room for it", () => {
-    const body = buildChatRequest("gemini", "gemini-flash-latest", messages);
+    const body = buildChatRequest("gemini", "gemini-flash-lite-latest", messages);
     expect(body.reasoning_effort).toBe("low");
     expect(body.max_tokens).toBe(DEFAULT_MAX_TOKENS);
     expect(DEFAULT_MAX_TOKENS).toBeGreaterThanOrEqual(1000);
@@ -25,9 +25,13 @@ describe("buildChatRequest", () => {
 describe("explainAiError", () => {
   it("gives a plain-language hint for common failures", () => {
     expect(explainAiError(401)).toMatch(/key was rejected/);
+    expect(explainAiError(400, '{"message":"Please pass a valid API key"}')).toMatch(
+      /key was rejected/,
+    );
+    expect(explainAiError(503)).toMatch(/overloaded/);
     expect(explainAiError(404)).toMatch(/model wasn't found/);
     expect(explainAiError(429)).toMatch(/quota/);
     expect(explainAiError(null)).toMatch(/timeout/);
-    expect(explainAiError(503)).toMatch(/temporary/);
+    expect(explainAiError(500)).toMatch(/temporary/);
   });
 });
