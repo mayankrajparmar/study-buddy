@@ -1,3 +1,4 @@
+import { formatFocusTime } from "@/features/reports/week";
 import { TEMPLATES } from "./templates";
 import type { ComposedMessage, MessageContext } from "./types";
 
@@ -20,10 +21,18 @@ function listTitles(tasks: MessageContext["tasks"]): string {
   return `${titles.slice(0, 3).join(", ")} +${titles.length - 3} more`;
 }
 
-/** Fill {placeholders} from the context. */
 /** Kinds where {count} means "how many tasks" rather than "how many skips". */
-const COUNTS_TASKS = new Set<MessageContext["kind"]>(["grouped", "briefing"]);
+const COUNTS_TASKS = new Set<MessageContext["kind"]>(["grouped", "briefing", "revision"]);
 
+function missedCount(ctx: MessageContext): number {
+  return ctx.week ? ctx.week.missed : (ctx.day?.missedYesterday ?? 0);
+}
+
+function streakOf(ctx: MessageContext): number {
+  return ctx.week?.streak ?? ctx.day?.streak ?? 0;
+}
+
+/** Fill {placeholders} from the context. */
 export function fill(template: string, ctx: MessageContext): string {
   const first = ctx.tasks[0];
   const values: Record<string, string> = {
@@ -32,10 +41,14 @@ export function fill(template: string, ctx: MessageContext): string {
     subject: first?.subject ?? "study",
     count: String(COUNTS_TASKS.has(ctx.kind) ? ctx.tasks.length : ctx.recentSkips),
     tasks: listTitles(ctx.tasks),
-    done: String(ctx.day?.done ?? 0),
-    total: String(ctx.day?.total ?? 0),
-    missed: String(ctx.day?.missedYesterday ?? 0),
-    streak: String(ctx.day?.streak ?? 0),
+    done: String(ctx.week?.done ?? ctx.day?.done ?? 0),
+    total: String(ctx.week?.planned ?? ctx.day?.total ?? 0),
+    missed: String(missedCount(ctx)),
+    streak: String(streakOf(ctx)),
+    minutes: String(ctx.focus?.minutes ?? 0),
+    break: String(ctx.focus?.breakMinutes ?? 5),
+    best: ctx.week?.best ?? "",
+    focus: formatFocusTime(ctx.week?.focusMinutes ?? 0),
   };
   return template.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
 }
@@ -46,9 +59,14 @@ function fits(line: string, ctx: MessageContext): boolean {
   if (has("subject") && !ctx.tasks[0]?.subject) return false;
   if (has("count") && !COUNTS_TASKS.has(ctx.kind) && ctx.recentSkips < 2) return false;
   if (has("tasks") && ctx.tasks.length === 0) return false;
-  if ((has("done") || has("total")) && !ctx.day?.total) return false;
-  if (has("missed") && !ctx.day?.missedYesterday) return false;
-  if (has("streak") && (ctx.day?.streak ?? 0) < 2) return false;
+  // "Revise 1 old topics" reads badly; the {tasks}-only lines cover a single one.
+  if (has("count") && ctx.kind === "revision" && ctx.tasks.length < 2) return false;
+  if ((has("done") || has("total")) && !(ctx.week?.planned ?? ctx.day?.total)) return false;
+  if (has("missed") && missedCount(ctx) === 0) return false;
+  if (has("streak") && streakOf(ctx) < 2) return false;
+  if (has("minutes") && !ctx.focus?.minutes) return false;
+  if (has("best") && !ctx.week?.best) return false;
+  if (has("focus") && !ctx.week?.focusMinutes) return false;
   return true;
 }
 

@@ -5,7 +5,14 @@ import { renderTemplate } from "./render";
 import type { ComposedMessage, MessageContext } from "./types";
 
 /** Start reminders are frequent and simple; templates keep AI quota for the rest. */
-const TEMPLATE_ONLY_KINDS = new Set<MessageContext["kind"]>(["start", "test"]);
+/** Instant or tiny messages: no AI round-trip. */
+const TEMPLATE_ONLY_KINDS = new Set<MessageContext["kind"]>([
+  "start",
+  "test",
+  "focus_break",
+  "focus_done",
+  "revision",
+]);
 
 /**
  * Build one message. Tries each configured AI provider in order and falls back

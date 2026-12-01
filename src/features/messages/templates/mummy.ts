@@ -83,6 +83,40 @@ export const mummy: PersonaTemplates = {
         "You planned this because you care about your future. Let's give it one more try.",
       ],
     },
+    focus_break: {
+      titles: ["Break time, {name}", "Good, now rest"],
+      bodies: [
+        "{minutes} minutes on {task}. Drink water, stretch, {break} minutes only.",
+        "Block done! Take {break} minutes, then back to {task}.",
+        "Well done. A {break}-minute break, not a phone break.",
+      ],
+    },
+    focus_done: {
+      titles: ["{task} done!", "Shabash, {name}"],
+      bodies: [
+        "{task} finished in {minutes} minutes of focus. I'm proud of you.",
+        "That's {task} done. Now that's my child.",
+        "{minutes} minutes of real focus. {task} is done.",
+      ],
+    },
+    revision: {
+      titles: ["Revision time"],
+      bodies: [
+        "Also revise: {tasks}. Don't let it all fade.",
+        "Revise {count} old topics today: {tasks}.",
+        "Old chapters too: {tasks}. Revision is how it sticks.",
+      ],
+    },
+    report: {
+      titles: ["Weekly report card", "This week's marks, {name}"],
+      bodies: [
+        "This week you did {done} of {total}. Next week, I want more.",
+        "{done} of {total} done this week. Best subject: {best}. Next week, even better.",
+        "Report card: {done}/{total} done, {missed} missed. {best} was your best. Let's fix the rest.",
+        "{done} of {total} this week and {focus} of focus. Not bad, but I know you can do more.",
+        "{streak} days in a row! {done} of {total} done this week. Keep it going.",
+      ],
+    },
     test: {
       titles: ["Mummy is connected"],
       bodies: ["Notifications are working. Now I can remind you anytime."],
@@ -173,6 +207,40 @@ export const mummy: PersonaTemplates = {
         "Toppers ke bhi bure din hote hain. Kitaab kholo, chhota shuru karo, mujhe tum pe garv hai.",
         "Motivation shuru karne ke baad aata hai, pehle nahi. 10 minute, phir dekhna.",
         "Ye tumne apne future ke liye plan kiya tha. Ek baar aur try karte hain.",
+      ],
+    },
+    focus_break: {
+      titles: ["Break time, {name}", "Shabaash, ab aaram"],
+      bodies: [
+        "{task} pe {minutes} minute. Paani piyo, {break} minute ka break.",
+        "Block khatam! {break} minute aaram, phir {task}.",
+        "Achha kiya. {break} minute ka break, phone wala break nahi.",
+      ],
+    },
+    focus_done: {
+      titles: ["{task} ho gaya!", "Shabaash, {name}"],
+      bodies: [
+        "{minutes} minute focus aur {task} khatam. Mujhe tum pe garv hai.",
+        "{task} done. Yeh hui na baat.",
+        "{minutes} minute dil se padhai. {task} khatam.",
+      ],
+    },
+    revision: {
+      titles: ["Revision time"],
+      bodies: [
+        "Revise bhi karna: {tasks}. Bhool mat jaana.",
+        "Aaj {count} purane topics revise karo: {tasks}.",
+        "Purane chapters bhi: {tasks}. Revision se hi yaad rehta hai.",
+      ],
+    },
+    report: {
+      titles: ["Hafte ka report card", "Is hafte ke marks, {name}"],
+      bodies: [
+        "Is hafte {total} mein se {done} kiye. Agle hafte aur chahiye.",
+        "Is hafte {total} mein se {done} kiye. Best subject: {best}. Agle hafte aur achha.",
+        "Report card: {done}/{total} done, {missed} miss. {best} sabse achha raha. Baaki theek karte hain.",
+        "Is hafte {done} of {total} aur {focus} focus. Theek hai, par tum aur kar sakte ho.",
+        "{streak} din lagaatar! Is hafte {done} of {total} done. Aise hi chalo.",
       ],
     },
     test: {

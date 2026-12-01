@@ -26,7 +26,21 @@ const KINDS: MessageKind[] = [
   "briefing_empty",
   "checkin",
   "pep",
+  "focus_break",
+  "focus_done",
+  "revision",
+  "report",
 ];
+
+const WEEK = {
+  done: 12,
+  planned: 15,
+  missed: 2,
+  best: "DSA",
+  streak: 4,
+  focusMinutes: 135,
+  revisions: 3,
+};
 
 describe("templates", () => {
   it("has at least one title and body for every persona, language and kind", () => {
@@ -88,6 +102,8 @@ describe("renderTemplate", () => {
             language: "mix",
             recentSkips: 3,
             day,
+            focus: { minutes: 25, breakMinutes: 5 },
+            week: kind === "report" ? WEEK : undefined,
           });
           expect(msg.title).not.toMatch(/\{\w+\}/);
           expect(msg.body).not.toMatch(/\{\w+\}/);
@@ -122,6 +138,47 @@ describe("renderTemplate", () => {
       ],
     });
     expect(msg.body).toMatch(/DSA|OS|2/);
+  });
+
+  it("writes the report card from the week's numbers", () => {
+    for (const persona of PERSONAS) {
+      for (let i = 0; i < 20; i++) {
+        const msg = renderTemplate({ ...base, persona, kind: "report", week: WEEK });
+        expect(msg.body).not.toMatch(/Best: \.|: \.|0 missed/);
+        expect(msg.body).toMatch(/12|DSA|4 days|4-day|4 din|2 h 15 min/);
+      }
+    }
+  });
+
+  it("leaves best subject and focus out of the report when there are none", () => {
+    const week = { ...WEEK, best: null, focusMinutes: 0, missed: 0, streak: 1 };
+    for (let i = 0; i < 30; i++) {
+      const msg = renderTemplate({ ...base, kind: "report", week, language: "mix" });
+      expect(msg.body).not.toMatch(/Best|best|0 min|0 missed|0 miss/);
+    }
+  });
+
+  it("tells you the focus time and break length", () => {
+    const msg = renderTemplate({
+      ...base,
+      kind: "focus_break",
+      focus: { minutes: 25, breakMinutes: 5 },
+      random: undefined,
+    } as never);
+    expect(msg.body).toMatch(/5/);
+  });
+
+  it("doesn't say '1 topics' in a revision line", () => {
+    for (let i = 0; i < 30; i++) {
+      const msg = renderTemplate({
+        ...base,
+        kind: "revision",
+        tasks: [{ title: "Joins", subject: "DBMS" }],
+        language: "mix",
+      });
+      expect(msg.body).toMatch(/Joins/);
+      expect(msg.body).not.toMatch(/\b1 (old )?topics/);
+    }
   });
 
   it("avoids repeating the last body when it can", () => {
