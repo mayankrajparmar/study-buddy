@@ -1,4 +1,4 @@
-import { Flame, Snowflake, Target } from "lucide-react";
+import { BookOpenCheck, Flame, ScrollText, Snowflake, Target } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageHeader, PageSkeleton } from "@/components/layout/page-header";
@@ -97,6 +97,23 @@ async function Progress() {
             </ul>
           )}
         </Card>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Link
+            href="/reports"
+            className="border-line bg-surface hover:bg-surface-raised flex items-center gap-3 rounded-lg border p-4"
+          >
+            <ScrollText className="text-accent-text size-5 shrink-0" aria-hidden />
+            <span className="font-display text-sm font-bold">Report cards</span>
+          </Link>
+          <Link
+            href="/revision"
+            className="border-line bg-surface hover:bg-surface-raised flex items-center gap-3 rounded-lg border p-4"
+          >
+            <BookOpenCheck className="text-accent-text size-5 shrink-0" aria-hidden />
+            <span className="font-display text-sm font-bold">Revision</span>
+          </Link>
+        </div>
 
         <Card className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">

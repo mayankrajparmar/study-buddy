@@ -11,7 +11,7 @@ export function StartFresh() {
   return (
     <InlineConfirm
       message="Delete everything and start fresh?"
-      detail="All tasks (past and planned), repeating tasks, goals, streaks and alerts are deleted for good. Your account, settings, subjects and devices stay."
+      detail="All tasks (past and planned), repeating tasks, goals, focus time, revision topics, report cards, streaks and alerts are deleted for good. Your account, settings, subjects and devices stay."
       options={[
         {
           label: "Yes, delete everything",

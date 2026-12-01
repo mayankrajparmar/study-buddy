@@ -10,6 +10,7 @@ import { db, schema } from "@/lib/db/client";
 import { deleteAllActivity } from "./server/data";
 import { ensureSettings } from "./server/queries";
 import { settingsInputSchema } from "./validation";
+import { firstName } from "@/features/auth/names";
 
 export type SettingsResult =
   | { ok: true; message?: string }
@@ -42,6 +43,7 @@ export async function saveSettingsAction(
       dailyCap: input.dailyCap,
       briefingTime: input.briefingTime,
       checkinTime: input.checkinTime,
+      weeklyReport: input.weeklyReport,
       ...(options.completeOnboarding && !before.onboarded ? { onboardedAt: new Date() } : {}),
     })
     .where(eq(schema.userSettings.userId, user.id));
@@ -70,7 +72,7 @@ export async function sendTestNotificationAction(): Promise<SettingsResult> {
     intensity: settings.intensity,
     kind: "test",
     tone: 1,
-    firstName: user.name.split(/\s+/)[0] || "there",
+    firstName: firstName(user.name),
     tasks: [],
     recentSkips: 0,
   });
