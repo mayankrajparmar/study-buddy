@@ -83,6 +83,40 @@ export const calmFriend: PersonaTemplates = {
         "Missing one day doesn't undo your progress. Let's try again.",
       ],
     },
+    focus_break: {
+      titles: ["Nice focus, {name}", "Time to breathe"],
+      bodies: [
+        "{minutes} minutes on {task}. Take {break} minutes, you earned it.",
+        "Block done. Stretch, sip water, {break} minutes.",
+        "Lovely work. Rest for {break} minutes, then we'll continue.",
+      ],
+    },
+    focus_done: {
+      titles: ["{task} is done", "You did it, {name}"],
+      bodies: [
+        "{task} finished with {minutes} minutes of focus. Well done.",
+        "That's {task} done. Take a moment to feel good about it.",
+        "{minutes} calm, focused minutes. {task} complete.",
+      ],
+    },
+    revision: {
+      titles: ["A little revision"],
+      bodies: [
+        "Also, a quick look at: {tasks}.",
+        "{count} topics to revisit today: {tasks}. Five easy minutes each.",
+        "Revising {tasks} today helps it stick.",
+      ],
+    },
+    report: {
+      titles: ["Your week", "Weekly report, {name}"],
+      bodies: [
+        "{done} of {total} done this week. Every one of them counts.",
+        "{done} of {total} done this week. {best} went best. Be proud.",
+        "This week: {done} of {total} done, {missed} missed. {best} shone. Next week, gently better.",
+        "{done} of {total} done and {focus} of focus. That's real progress.",
+        "{streak} days in a row. {done} of {total} done this week. Keep the rhythm.",
+      ],
+    },
     test: {
       titles: ["We're connected"],
       bodies: ["Notifications work. I'll check in at the right times."],
@@ -173,6 +207,40 @@ export const calmFriend: PersonaTemplates = {
         "Shuru karne ke liye motivation nahi, bas ek chhota kadam chahiye.",
         "Apne saath narmi rakho. Sabse aasaan part chuno aur wahan se shuru karo.",
         "Ek din chhootne se tumhari progress khatam nahi hoti. Phir try karte hain.",
+      ],
+    },
+    focus_break: {
+      titles: ["Badhiya focus, {name}", "Saans lo"],
+      bodies: [
+        "{task} pe {minutes} minute. {break} minute ka break lo, deserve karte ho.",
+        "Block done. Thoda stretch, paani, {break} minute.",
+        "Achha kaam. {break} minute aaram, phir aage badhte hain.",
+      ],
+    },
+    focus_done: {
+      titles: ["{task} ho gaya", "Kar dikhaya, {name}"],
+      bodies: [
+        "{minutes} minute focus ke saath {task} khatam. Well done.",
+        "{task} done. Ek pal khud pe khush ho lo.",
+        "{minutes} shaant, focused minute. {task} complete.",
+      ],
+    },
+    revision: {
+      titles: ["Thoda revision"],
+      bodies: [
+        "Aur ek nazar: {tasks}.",
+        "Aaj {count} topics dobara dekho: {tasks}. Har ek pe paanch aasaan minute.",
+        "Aaj {tasks} revise karne se yaad rahega.",
+      ],
+    },
+    report: {
+      titles: ["Tumhara hafta", "Weekly report, {name}"],
+      bodies: [
+        "Is hafte {total} mein se {done} done. Har ek count karta hai.",
+        "Is hafte {total} mein se {done} done. {best} sabse achha raha. Garv karo.",
+        "Is hafte: {done} of {total} done, {missed} miss. {best} chamka. Agla hafta thoda aur achha.",
+        "{done} of {total} done aur {focus} focus. Yeh asli progress hai.",
+        "{streak} din lagaatar. Is hafte {done} of {total} done. Rhythm banaye rakho.",
       ],
     },
     test: {

@@ -24,6 +24,8 @@ export type TaskView = {
   remindersSent: number;
   nextReminderAt: string | null;
   recurrence: { id: string; pattern: Exclude<RepeatOption, "none">; daysOfWeek: number[] } | null;
+  /** Already added to the revision queue. */
+  inRevision: boolean;
 };
 
 export const STATUS_LABELS: Record<TaskStatus, string> = {

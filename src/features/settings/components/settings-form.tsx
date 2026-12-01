@@ -39,6 +39,7 @@ type FormState = {
   briefingTime: string;
   checkinEnabled: boolean;
   checkinTime: string;
+  weeklyReport: boolean;
   timezone: string;
 };
 
@@ -71,6 +72,7 @@ export function SettingsForm({
     briefingTime: settings.briefingTime ?? "08:00",
     checkinEnabled: settings.checkinTime !== null,
     checkinTime: settings.checkinTime ?? "21:30",
+    weeklyReport: settings.weeklyReport,
     timezone: settings.timezone,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -275,6 +277,22 @@ export function SettingsForm({
             onEnabledChange={(v) => set("checkinEnabled", v)}
             onTimeChange={(v) => set("checkinTime", v)}
           />
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <label htmlFor="weekly-report" className="font-display text-sm font-semibold">
+                Weekly report card
+              </label>
+              <p className="text-fg-muted text-sm">
+                Sunday at {form.checkinEnabled ? "your check-in time" : "9:30 pm"}, in place of that
+                evening&apos;s check-in.
+              </p>
+            </div>
+            <Switch
+              id="weekly-report"
+              checked={form.weeklyReport}
+              onCheckedChange={(v) => set("weeklyReport", v)}
+            />
+          </div>
         </>
       ) : null}
 

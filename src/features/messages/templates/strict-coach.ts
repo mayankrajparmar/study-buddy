@@ -82,6 +82,40 @@ export const strictCoach: PersonaTemplates = {
         "You set this goal for a reason. Show up for it.",
       ],
     },
+    focus_break: {
+      titles: ["Block complete", "Rest, {name}"],
+      bodies: [
+        "{minutes} min on {task}. {break} minutes rest. Then back.",
+        "Block done. {break}-minute break. The timer's watching.",
+        "Good block. {break} minutes. Not one more.",
+      ],
+    },
+    focus_done: {
+      titles: ["{task}: complete", "Target hit"],
+      bodies: [
+        "{task} done in {minutes} focused minutes. Next.",
+        "{task} complete. That's how it's done.",
+        "{minutes} minutes, zero excuses. {task} done.",
+      ],
+    },
+    revision: {
+      titles: ["Revision drill"],
+      bodies: [
+        "Also revise: {tasks}.",
+        "{count} topics due for revision: {tasks}.",
+        "Revision due: {tasks}. Five minutes each.",
+      ],
+    },
+    report: {
+      titles: ["Weekly scorecard", "Week in review, {name}"],
+      bodies: [
+        "Week: {done}/{total} done. Plan next week tonight.",
+        "Week: {done}/{total} done. Best: {best}. Raise the bar.",
+        "{done}/{total} done, {missed} missed. {best} led. Fix the gaps.",
+        "{done}/{total} and {focus} focused. Good. Not great yet.",
+        "{streak}-day streak. {done}/{total} done. Keep the standard.",
+      ],
+    },
     test: {
       titles: ["Coach online"],
       bodies: ["Notifications work. Expect me on schedule."],
@@ -172,6 +206,40 @@ export const strictCoach: PersonaTemplates = {
         "Champion bure din pe bhi train karte hain. Chhota session. Chalo.",
         "Ready feel hone ka wait mat karo. Shuru karo, ready ho jaoge.",
         "Ye goal tumne kisi wajah se set kiya. Uske liye aao.",
+      ],
+    },
+    focus_break: {
+      titles: ["Block complete", "Rest, {name}"],
+      bodies: [
+        "{task} pe {minutes} min. {break} minute rest. Phir wapas.",
+        "Block done. {break} min break. Timer dekh raha hai.",
+        "Achha block. {break} minute. Ek bhi zyada nahi.",
+      ],
+    },
+    focus_done: {
+      titles: ["{task}: complete", "Target hit"],
+      bodies: [
+        "{minutes} focused minute mein {task} done. Next.",
+        "{task} complete. Aise hota hai kaam.",
+        "{minutes} minute, zero excuses. {task} done.",
+      ],
+    },
+    revision: {
+      titles: ["Revision drill"],
+      bodies: [
+        "Revise bhi: {tasks}.",
+        "{count} topics revision ke liye due: {tasks}.",
+        "Revision due: {tasks}. Har ek pe paanch minute.",
+      ],
+    },
+    report: {
+      titles: ["Weekly scorecard", "Hafte ka review, {name}"],
+      bodies: [
+        "Hafta: {done}/{total} done. Aaj raat agle hafte ka plan.",
+        "Hafta: {done}/{total} done. Best: {best}. Bar upar karo.",
+        "{done}/{total} done, {missed} miss. {best} aage raha. Gaps fix karo.",
+        "{done}/{total} aur {focus} focus. Achha. Abhi great nahi.",
+        "{streak} din ka streak. {done}/{total} done. Standard banaye rakho.",
       ],
     },
     test: {

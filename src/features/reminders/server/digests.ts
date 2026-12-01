@@ -1,25 +1,40 @@
 import "server-only";
+import { firstNameOf } from "@/features/auth/server/users";
 import { and, eq, exists, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { composeMessage } from "@/features/messages/compose";
+import { renderTemplate } from "@/features/messages/render";
+import { REPORT_WEEKDAY } from "@/features/reports/week";
+import { createWeeklyReport } from "@/features/reports/server/service";
+import { dueTopics } from "@/features/revision/server/service";
 import type { MessageKind } from "@/features/messages/types";
 import { deliverNotification, lastNotificationBody } from "@/features/notifications/server/push";
 import { dayCounts, HISTORY_DAYS } from "@/features/progress/server/queries";
 import { computeStreak } from "@/features/progress/stats";
 import { rowToSettings } from "@/features/settings/server/queries";
-import type { Settings } from "@/features/settings/types";
+import { DEFAULT_REPORT_TIME, type Settings } from "@/features/settings/types";
 import { toReminderSettings } from "@/features/tasks/server/schedule";
 import { db, schema } from "@/lib/db/client";
-import { addDays, todayIn } from "@/lib/time";
+import { addDays, isoWeekdayOf, todayIn } from "@/lib/time";
 import { digestDue, toneLevel } from "../rules";
 
 const { tasks, subjects, userSettings } = schema;
 
-type Digest = "briefing" | "checkin";
+type Digest = "briefing" | "checkin" | "report";
 
 const LAST_SENT = {
   briefing: userSettings.lastBriefingOn,
   checkin: userSettings.lastCheckinOn,
+  report: userSettings.lastReportOn,
 } as const;
+
+const LAST_SENT_FIELD = {
+  briefing: "lastBriefingOn",
+  checkin: "lastCheckinOn",
+  report: "lastReportOn",
+} as const;
+
+/** Room for a briefing plus the revision line on one notification. */
+const BRIEFING_WITH_REVISION_MAX = 230;
 
 /**
  * Mark the digest as sent for today before sending, so two overlapping cron
@@ -29,7 +44,7 @@ async function claimDigest(userId: string, digest: Digest, today: string): Promi
   const column = LAST_SENT[digest];
   const rows = await db()
     .update(userSettings)
-    .set(digest === "briefing" ? { lastBriefingOn: today } : { lastCheckinOn: today })
+    .set({ [LAST_SENT_FIELD[digest]]: today })
     .where(and(eq(userSettings.userId, userId), or(isNull(column), lt(column, today))))
     .returning({ userId: userSettings.userId });
   return rows.length > 0;
@@ -63,15 +78,6 @@ async function unresolvedMissedCount(userId: string, today: string): Promise<num
       ),
     );
   return row?.n ?? 0;
-}
-
-async function firstNameOf(userId: string): Promise<string> {
-  const [row] = await db()
-    .select({ name: schema.user.name })
-    .from(schema.user)
-    .where(eq(schema.user.id, userId))
-    .limit(1);
-  return row?.name.split(/\s+/)[0] || "there";
 }
 
 /** Build and send one user's briefing or check-in. Returns false when there was nothing to say. */
@@ -110,6 +116,7 @@ async function sendDigest(
     tone = toneLevel(todayCounts.done < todayCounts.total ? 2 : 1, settings.intensity);
   }
 
+  const name = await firstNameOf(userId);
   const message = await composeMessage(
     {
       persona: settings.persona,
@@ -117,7 +124,7 @@ async function sendDigest(
       intensity: settings.intensity,
       kind,
       tone,
-      firstName: await firstNameOf(userId),
+      firstName: name,
       tasks: open.map((t) => ({ title: t.title, subject: t.subject })),
       recentSkips: 0,
       day: {
@@ -129,6 +136,28 @@ async function sendDigest(
     },
     { avoidBody: await lastNotificationBody(userId) },
   );
+
+  // Topics due for revision ride along on the morning briefing as one extra line.
+  if (digest === "briefing") {
+    const topics = await dueTopics(userId, today);
+    if (topics.length > 0) {
+      const line = renderTemplate({
+        persona: settings.persona,
+        language: settings.language,
+        intensity: settings.intensity,
+        kind: "revision",
+        tone: 1,
+        firstName: name,
+        tasks: topics.map((t) => ({ title: t.topic, subject: t.subject })),
+        recentSkips: 0,
+      });
+      const body = `${message.body} ${line.body}`;
+      message.body =
+        body.length <= BRIEFING_WITH_REVISION_MAX
+          ? body
+          : `${body.slice(0, BRIEFING_WITH_REVISION_MAX - 1).trimEnd()}…`;
+    }
+  }
 
   await deliverNotification({
     userId,
@@ -142,21 +171,52 @@ async function sendDigest(
   return true;
 }
 
-export type DigestSummary = { briefings: number; checkins: number; errors: number };
+/** The Sunday report card: stats for the week, a persona message, kept for the Reports page. */
+async function sendReport(userId: string, settings: Settings, now: Date): Promise<boolean> {
+  const today = todayIn(settings.timezone, now);
+  const { stats, message } = await createWeeklyReport(
+    userId,
+    settings,
+    await firstNameOf(userId),
+    today,
+    now,
+  );
+  await deliverNotification({
+    userId,
+    taskIds: [],
+    kind: "report",
+    level: 1,
+    message,
+    url: "/reports",
+    tag: `report-${stats.weekStart}`,
+  });
+  return true;
+}
+
+export type DigestSummary = {
+  briefings: number;
+  checkins: number;
+  reports: number;
+  errors: number;
+};
 
 /**
  * Send each user's morning briefing and evening check-in once a day at their
  * chosen times. Only users who finished onboarding and have a device get one.
  */
 export async function runDigests(now: Date, deadline: number): Promise<DigestSummary> {
-  const summary: DigestSummary = { briefings: 0, checkins: 0, errors: 0 };
+  const summary: DigestSummary = { briefings: 0, checkins: 0, reports: 0, errors: 0 };
   const rows = await db()
     .select()
     .from(userSettings)
     .where(
       and(
         isNotNull(userSettings.onboardedAt),
-        or(isNotNull(userSettings.briefingTime), isNotNull(userSettings.checkinTime)),
+        or(
+          isNotNull(userSettings.briefingTime),
+          isNotNull(userSettings.checkinTime),
+          eq(userSettings.weeklyReport, true),
+        ),
         exists(
           db()
             .select({ one: sql`1` })
@@ -174,12 +234,21 @@ export async function runDigests(now: Date, deadline: number): Promise<DigestSum
 
     const due: Digest[] = [];
     if (digestDue(now, rs, settings.briefingTime, row.lastBriefingOn)) due.push("briefing");
-    if (digestDue(now, rs, settings.checkinTime, row.lastCheckinOn)) due.push("checkin");
+    // On Sunday the report card takes the check-in's place (and its time).
+    const reportDay = settings.weeklyReport && isoWeekdayOf(today) === REPORT_WEEKDAY;
+    if (reportDay) {
+      const at = settings.checkinTime ?? DEFAULT_REPORT_TIME;
+      if (digestDue(now, rs, at, row.lastReportOn)) due.push("report");
+    } else if (digestDue(now, rs, settings.checkinTime, row.lastCheckinOn)) {
+      due.push("checkin");
+    }
 
     for (const digest of due) {
       try {
         if (!(await claimDigest(row.userId, digest, today))) continue;
-        if (await sendDigest(row.userId, settings, digest, now)) {
+        if (digest === "report") {
+          if (await sendReport(row.userId, settings, now)) summary.reports++;
+        } else if (await sendDigest(row.userId, settings, digest, now)) {
           if (digest === "briefing") summary.briefings++;
           else summary.checkins++;
         }

@@ -19,6 +19,7 @@ export function rowToSettings(row: SettingsRow): Settings {
     dailyCap: row.dailyCap,
     briefingTime: row.briefingTime ? toHHmm(row.briefingTime) : null,
     checkinTime: row.checkinTime ? toHHmm(row.checkinTime) : null,
+    weeklyReport: row.weeklyReport,
     onboarded: row.onboardedAt !== null,
   };
 }

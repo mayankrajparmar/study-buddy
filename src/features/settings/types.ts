@@ -22,8 +22,13 @@ export type Settings = {
   /** Morning briefing and evening check-in times "HH:mm"; null = off. */
   briefingTime: string | null;
   checkinTime: string | null;
+  /** Weekly report card on Sunday evening. */
+  weeklyReport: boolean;
   onboarded: boolean;
 };
+
+/** The report card goes out at the check-in time; this when check-ins are off. */
+export const DEFAULT_REPORT_TIME = "21:30";
 
 export const PERSONA_LABELS: Record<Persona, { name: string; tagline: string }> = {
   mummy: { name: "Mummy", tagline: "Emotional, dramatic, secretly proud" },

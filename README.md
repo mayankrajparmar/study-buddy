@@ -24,9 +24,13 @@ It's an installable web app (PWA) for Android and desktop. It's self-hosted and 
 - **Goals become plans.** Give it a target and a deadline ("Finish DBMS unit 3 by the 14th") and it lays out daily sessions you can edit before saving.
 - **Streaks and progress.** A streak with one free pass a week ("Can't today" never breaks it), completion by week, what you miss most, and how many tasks you really finish in a day, so Plan can warn you when a day is overloaded.
 - **Morning briefing and evening check-in** at times you choose: today's plan, then how the day went.
+- **Focus timer.** 25 + 5 or 50 + 10 blocks on any of today's tasks. It runs from timestamps, so closing the app doesn't stop it, and a notification tells you when to take a break. Reminders for that task pause while you focus, and the task is marked done when its planned time has been focused.
+- **Spaced revision.** Tap **Revise later** on a finished task (or add any topic) and it comes back 1, 3, 7 and 14 days later. Due topics show on Today and in the morning briefing.
+- **Quiz me.** 3–5 AI multiple-choice questions on a topic, from its title and notes. Needs an AI key; hidden without one.
+- **Weekly report card** every Sunday evening, in your persona's voice: done, missed, best subject, focus time, topics revised and streak. Past cards are kept under Progress → Report cards.
 - **Respects your time.** Quiet hours, an optional daily limit, and an end of day: unfinished tasks are marked missed when your quiet hours start.
 - **AI optional.** Messages come from built-in English and Hinglish templates. Add a free Gemini or Groq key and the AI writes context-aware ones instead, falling back to the templates if it fails.
-- **Clean up any time.** Every task and goal has a delete button. Plan goes back 8 weeks so you can clear old days, one task or a whole day at a time. Alerts history can be cleared, and **Settings → Start fresh** wipes all tasks, goals and alerts after you've tried the app out.
+- **Clean up any time.** Every task and goal has a delete button. Plan goes back 8 weeks so you can clear old days, one task or a whole day at a time. Alerts history can be cleared, and **Settings → Start fresh** wipes all tasks, goals, revision topics, report cards and alerts after you've tried the app out.
 - **Private by design.** You run your own copy. There's no sign-up page; you create the accounts.
 - **Dark and light themes**, based on The Programmer Bro design system.
 
@@ -99,6 +103,10 @@ src/
 │  ├─ coach/            # missed-task review: reasons, reschedule, split, pep talk
 │  ├─ goals/            # goal-to-plan: session dates, AI titles, goal list
 │  ├─ progress/         # streaks, capacity, weekly completion (pure + queries)
+│  ├─ focus/            # focus timer: timing maths (pure), sessions, end-of-block pushes
+│  ├─ revision/         # 1-3-7-14 review schedule (pure) and the revision queue
+│  ├─ quiz/             # AI quiz: lenient parsing and shuffling (pure), generation
+│  ├─ reports/          # weekly report card: stats, best subject, stored cards
 │  ├─ messages/         # persona templates, AI prompt, composeMessage
 │  ├─ notifications/    # push subscriptions, delivery, history
 │  └─ settings/         # settings, first-run setup
@@ -110,7 +118,7 @@ src/
 
 - [x] **P1, MVP:** tasks, plans, escalating reminders, personas, PWA, self-hosting
 - [x] **P2, smart coach:** asking why a task was missed, reschedule or split it, goal-to-plan, streaks, progress dashboard, morning briefing and evening check-in
-- [ ] **P3, study tools:** focus timer, spaced revision reminders, quizzes, weekly report card
+- [x] **P3, study tools:** focus timer, spaced revision reminders, quizzes, weekly report card
 
 ## License
 

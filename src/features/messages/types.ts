@@ -11,7 +11,11 @@ export type MessageKind =
   | "briefing"
   | "briefing_empty"
   | "checkin"
-  | "pep";
+  | "pep"
+  | "focus_break"
+  | "focus_done"
+  | "revision"
+  | "report";
 
 /** Template text for one kind: titles and bodies are picked independently. */
 export type KindTemplates = { titles: string[]; bodies: string[] };
@@ -35,6 +39,18 @@ export type MessageContext = {
   recentSkips: number;
   /** Day summary for briefings and check-ins. */
   day?: { done: number; total: number; missedYesterday: number; streak: number };
+  /** Focus block that just ended: minutes focused on the task so far, and the break length. */
+  focus?: { minutes: number; breakMinutes: number };
+  /** Week summary for the Sunday report card. */
+  week?: {
+    done: number;
+    planned: number;
+    missed: number;
+    best: string | null;
+    streak: number;
+    focusMinutes: number;
+    revisions: number;
+  };
 };
 
 export type ComposedMessage = {

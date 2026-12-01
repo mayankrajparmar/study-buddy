@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   date,
   index,
   integer,
@@ -68,6 +69,9 @@ export const userSettings = pgTable("user_settings", {
   /** Local dates they were last sent, so each goes out once a day. */
   lastBriefingOn: date("last_briefing_on"),
   lastCheckinOn: date("last_checkin_on"),
+  /** Weekly report card on Sunday evening (at the check-in time), replacing that day's check-in. */
+  weeklyReport: boolean("weekly_report").notNull().default(true),
+  lastReportOn: date("last_report_on"),
   ...timestamps,
 });
 
@@ -199,4 +203,75 @@ export const notifications = pgTable(
     sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("notifications_user_sent_idx").on(t.userId, t.sentAt)],
+);
+
+/** One block of focused work on a task. Time comes from timestamps, so it survives the app closing. */
+export const focusSessions = pgTable(
+  "focus_sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: userId(),
+    taskId: uuid("task_id")
+      .notNull()
+      .references(() => tasks.id, { onDelete: "cascade" }),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Null while running. Set to the planned end when it runs out, or earlier when stopped. */
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    plannedMinutes: smallint("planned_minutes").notNull(),
+    breakMinutes: smallint("break_minutes").notNull(),
+  },
+  (t) => [
+    index("focus_sessions_task_idx").on(t.taskId),
+    index("focus_sessions_running_idx")
+      .on(t.startedAt)
+      .where(sql`${t.endedAt} is null`),
+  ],
+);
+
+/** A finished topic to revise 1, 3, 7 and 14 days after it was studied. */
+export const revisionItems = pgTable(
+  "revision_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: userId(),
+    topic: text("topic").notNull(),
+    notes: text("notes"),
+    subjectId: uuid("subject_id").references(() => subjects.id, { onDelete: "set null" }),
+    sourceTaskId: uuid("source_task_id").references(() => tasks.id, { onDelete: "set null" }),
+    /** Local date it was studied; reviews are counted from here. */
+    learnedOn: date("learned_on").notNull(),
+    /** Reviews done so far (0–4). At 4 it's finished. */
+    stage: smallint("stage").notNull().default(0),
+    /** Local date the next review is due; null once finished. */
+    nextReviewOn: date("next_review_on"),
+    lastReviewedAt: timestamp("last_reviewed_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [
+    index("revision_items_due_idx").on(t.userId, t.nextReviewOn),
+    uniqueIndex("revision_items_task_idx")
+      .on(t.sourceTaskId)
+      .where(sql`${t.sourceTaskId} is not null`),
+  ],
+);
+
+/** The Sunday report card, kept so past weeks can be looked back on. */
+export const weeklyReports = pgTable(
+  "weekly_reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: userId(),
+    /** Monday of the week (local date). */
+    weekStart: date("week_start").notNull(),
+    planned: smallint("planned").notNull(),
+    done: smallint("done").notNull(),
+    missed: smallint("missed").notNull(),
+    bestSubject: text("best_subject"),
+    streak: smallint("streak").notNull(),
+    focusMinutes: integer("focus_minutes").notNull(),
+    revisions: smallint("revisions").notNull(),
+    message: text("message").notNull(),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("weekly_reports_user_week_idx").on(t.userId, t.weekStart)],
 );

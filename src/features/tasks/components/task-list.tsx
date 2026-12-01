@@ -1,12 +1,15 @@
 "use client";
 
-import { Check, Clock3, MoonStar, Plus, Repeat, RotateCcw, Trash2, X } from "lucide-react";
+import { Check, Clock3, MoonStar, Plus, Repeat, RotateCcw, Timer, Trash2, X } from "lucide-react";
+import Link from "next/link";
 import { type ReactNode, useEffect, useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { InlineConfirm } from "@/components/ui/inline-confirm";
 import { formatTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { addTaskToRevisionAction } from "@/features/revision/actions";
+import { AddToRevisionButton } from "@/features/revision/components/add-to-revision-button";
 import { deleteTaskAction, taskQuickAction } from "../actions";
 import type { TaskAction, TaskStatus, TaskView } from "../types";
 import { StatusChip } from "./status-chip";
@@ -22,6 +25,8 @@ type Props = {
   emptyBody: string;
   /** Past days: no quick actions, no editing and no adding; tasks can only be deleted. */
   readOnly?: boolean;
+  /** Show the Focus button on open tasks (today's list). */
+  focusable?: boolean;
 };
 
 type Change = { id: string; action: TaskAction } | { id: string; remove: true };
@@ -48,6 +53,7 @@ export function TaskList({
   emptyTitle,
   emptyBody,
   readOnly = false,
+  focusable = false,
 }: Props) {
   const [editing, setEditing] = useState<TaskView | null>(null);
   const [creating, setCreating] = useState(false);
@@ -73,6 +79,18 @@ export function TaskList({
       const result = await taskQuickAction(task.id, action);
       if (!result.ok) toast.error(result.error);
       else if (action === "snooze") toast.success("Snoozed for 1 hour");
+      else if (action === "done" && !task.inRevision) {
+        toast.success(`${task.title} done`, {
+          action: {
+            label: "Revise later",
+            onClick: async () => {
+              const added = await addTaskToRevisionAction(task.id);
+              if (added.ok) toast.success(added.message ?? "Added to revision");
+              else toast.error(added.error);
+            },
+          },
+        });
+      }
     });
   }
 
@@ -154,6 +172,13 @@ export function TaskList({
                         <Button size="sm" variant="secondary" onClick={() => act(task, "done")}>
                           <Check aria-hidden /> Done
                         </Button>
+                        {focusable ? (
+                          <Button asChild size="sm" variant="ghost">
+                            <Link href={`/focus/${task.id}`}>
+                              <Timer aria-hidden /> Focus
+                            </Link>
+                          </Button>
+                        ) : null}
                         {task.status === "reminding" ? (
                           <Button size="sm" variant="ghost" onClick={() => act(task, "snooze")}>
                             <MoonStar aria-hidden /> Snooze 1 h
@@ -164,9 +189,19 @@ export function TaskList({
                         </Button>
                       </>
                     ) : (
-                      <Button size="sm" variant="ghost" onClick={() => act(task, "reopen")}>
-                        <RotateCcw aria-hidden /> Reopen
-                      </Button>
+                      <>
+                        <Button size="sm" variant="ghost" onClick={() => act(task, "reopen")}>
+                          <RotateCcw aria-hidden /> Reopen
+                        </Button>
+                        {task.status === "done" ? (
+                          <AddToRevisionButton
+                            key={String(task.inRevision)}
+                            taskId={task.id}
+                            added={task.inRevision}
+                            size="sm"
+                          />
+                        ) : null}
+                      </>
                     )}
                     <InlineConfirm
                       className="mt-1"

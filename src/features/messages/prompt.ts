@@ -37,6 +37,12 @@ const KIND_RULES = {
   checkin:
     "Evening check-in: react to how many tasks were done today and ask them to plan tomorrow. 'tasks' are the ones still open.",
   pep: "The user missed a task because they didn't feel like it. Give a short pep talk to try again.",
+  focus_break:
+    "A focus block on the task just ended. Praise the effort and tell them to take a short break.",
+  focus_done: "The user finished the task through focused work. Celebrate it briefly.",
+  revision: "One short line reminding them to revise the listed topics today.",
+  report:
+    "Sunday weekly report card: react to the week's numbers (done, planned, missed, best subject, focus time, streak) and set the tone for next week.",
 } as const;
 
 /** System + user prompt for one notification. Only MessageContext fields are sent. */
@@ -62,6 +68,19 @@ export function buildPrompt(ctx: MessageContext) {
             planned: ctx.day.total,
             missed_yesterday: ctx.day.missedYesterday,
             streak_days: ctx.day.streak,
+          },
+        }
+      : {}),
+    ...(ctx.week
+      ? {
+          this_week: {
+            done: ctx.week.done,
+            planned: ctx.week.planned,
+            missed: ctx.week.missed,
+            best_subject: ctx.week.best,
+            focus_minutes: ctx.week.focusMinutes,
+            topics_revised: ctx.week.revisions,
+            streak_days: ctx.week.streak,
           },
         }
       : {}),

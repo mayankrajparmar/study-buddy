@@ -1,4 +1,5 @@
 import "server-only";
+import { firstNameOf } from "@/features/auth/server/users";
 import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { composeMessage } from "@/features/messages/compose";
 import type { MessageKind } from "@/features/messages/types";
@@ -13,6 +14,7 @@ import { timingOf, toReminderSettings } from "@/features/tasks/server/schedule";
 import { materializeDueRules } from "@/features/tasks/server/service";
 import { db, schema } from "@/lib/db/client";
 import { addDays, todayIn, zonedToUtc } from "@/lib/time";
+import { sendFocusUpdates } from "@/features/focus/server/notify";
 import { runDigests } from "./digests";
 import {
   capBlocks,
@@ -24,7 +26,7 @@ import {
   toneLevel,
 } from "../rules";
 
-const { tasks, subjects } = schema;
+const { tasks, subjects, focusSessions } = schema;
 
 /** Stop starting new users when a run gets close to the cron timeout. */
 const TIME_BUDGET_MS = 20_000;
@@ -39,8 +41,10 @@ export type DispatchSummary = {
   notificationsSent: number;
   devicesReached: number;
   deferred: number;
+  focusUpdates: number;
   briefings: number;
   checkins: number;
+  reports: number;
   errors: number;
   durationMs: number;
 };
@@ -67,6 +71,13 @@ async function claimDueTasks(now: Date): Promise<ClaimedTask[]> {
       where status in ('upcoming', 'reminding')
         and next_reminder_at <= ${at}::timestamptz
         and (claimed_at is null or claimed_at < ${at}::timestamptz - ${STALE_CLAIM})
+        -- Reminders wait while a focus block (or the break after it) is running.
+        and not exists (
+          select 1 from ${focusSessions} f
+          where f.task_id = ${tasks}.id
+            and coalesce(f.ended_at, f.started_at + f.planned_minutes * interval '1 minute')
+                + f.break_minutes * interval '1 minute' > ${at}::timestamptz
+        )
       order by next_reminder_at
       limit ${BATCH_SIZE}
       for update skip locked
@@ -106,15 +117,6 @@ async function recentSkips(userId: string, task: ClaimedTask, today: string): Pr
       ),
     );
   return row?.n ?? 0;
-}
-
-async function firstNameOf(userId: string): Promise<string> {
-  const [row] = await db()
-    .select({ name: schema.user.name })
-    .from(schema.user)
-    .where(eq(schema.user.id, userId))
-    .limit(1);
-  return row?.name.split(/\s+/)[0] || "there";
 }
 
 /** Send (or defer) the reminders for one user's claimed tasks. */
@@ -208,12 +210,15 @@ export async function runDispatch(now = new Date()): Promise<DispatchSummary> {
     notificationsSent: 0,
     devicesReached: 0,
     deferred: 0,
+    focusUpdates: 0,
     briefings: 0,
     checkins: 0,
+    reports: 0,
     errors: 0,
     durationMs: 0,
   };
 
+  summary.focusUpdates = await sendFocusUpdates(now);
   summary.missed = await sweepEndOfDay(now);
   summary.materialized = await materializeDueRules(now);
 
@@ -245,6 +250,7 @@ export async function runDispatch(now = new Date()): Promise<DispatchSummary> {
   const digests = await runDigests(now, started + TIME_BUDGET_MS);
   summary.briefings = digests.briefings;
   summary.checkins = digests.checkins;
+  summary.reports = digests.reports;
   summary.errors += digests.errors;
 
   summary.durationMs = Date.now() - started;
