@@ -10,6 +10,7 @@ import {
   resolveMissedTask,
 } from "./server/recovery";
 import { MISS_REASONS, suggestSplit } from "./suggest";
+import { firstName } from "@/features/auth/names";
 
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a time like 18:00");
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -84,6 +85,6 @@ export async function pepTalkAction(raw: unknown) {
   const task = z
     .object({ title: z.string().max(120), subject: z.string().max(60).nullable() })
     .parse(raw);
-  const message = await pepTalk(user.id, user.name.split(/\s+/)[0] || "there", task);
+  const message = await pepTalk(user.id, firstName(user.name), task);
   return { title: message.title, body: message.body };
 }
