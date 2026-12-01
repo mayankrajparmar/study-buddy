@@ -131,6 +131,7 @@ async function Plan({ searchParams }: { searchParams: PageProps<"/plan">["search
         subjects={subjects}
         defaultIntervalHours={settings.defaultIntervalHours}
         readOnly={isPast}
+        focusable={selected === today}
         emptyTitle={
           isPast
             ? "Nothing on this day"

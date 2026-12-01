@@ -12,6 +12,7 @@ export async function listTasksForDate(userId: string, date: string): Promise<Ta
     .select({
       task: tasks,
       subject: subjects.name,
+      inRevision: sql<boolean>`exists (select 1 from ${schema.revisionItems} r where r.source_task_id = ${tasks.id})`,
       rule: {
         id: recurrenceRules.id,
         pattern: recurrenceRules.pattern,
@@ -24,7 +25,7 @@ export async function listTasksForDate(userId: string, date: string): Promise<Ta
     .where(and(eq(tasks.userId, userId), eq(tasks.date, date)))
     .orderBy(sql`${tasks.startTime} asc nulls last`, asc(tasks.createdAt));
 
-  return rows.map(({ task, subject, rule }) => ({
+  return rows.map(({ task, subject, rule, inRevision }) => ({
     id: task.id,
     title: task.title,
     notes: task.notes,
@@ -40,6 +41,7 @@ export async function listTasksForDate(userId: string, date: string): Promise<Ta
     recurrence: rule?.id
       ? { id: rule.id, pattern: rule.pattern, daysOfWeek: rule.daysOfWeek }
       : null,
+    inRevision,
   }));
 }
 
