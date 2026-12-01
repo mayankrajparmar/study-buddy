@@ -24,8 +24,12 @@ Code is organised by feature. `src/app` only composes features; features talk to
 | `features/coach`                          | Missed-task review: reasons, a suggested new slot (avoiding full days), splitting into 2–4 parts, pep talks.                                                                                                               |
 | `features/goals`                          | Goal-to-plan: session dates up to the deadline, AI session titles with an even-split fallback, the goal list.                                                                                                              |
 | `features/progress`                       | **Pure** streak, freeze, capacity and weekly-completion maths (unit-tested), plus the queries behind them.                                                                                                                 |
+| `features/focus`                          | Focus timer. **Pure** phase and block-length maths (`timer.ts`), sessions, and the dispatcher step that closes blocks that ran out and sends "take a break" or "task done".                                                |
+| `features/revision`                       | **Pure** 1-3-7-14 review schedule (`schedule.ts`) and the revision queue.                                                                                                                                                  |
+| `features/quiz`                           | AI quiz: **pure** lenient parsing, validation and option shuffling (`parse.ts`), and generation. Off without an AI key.                                                                                                    |
+| `features/reports`                        | Weekly report card: week stats, best subject, the persona message, stored cards.                                                                                                                                           |
 | `features/tasks`                          | Task create, edit and delete; repeating tasks; quick actions (done, snooze, skip, reopen); queries for the screens.                                                                                                        |
-| `features/messages`                       | Persona templates (3 personas × English/Hinglish × 10 kinds), the AI prompt and reply parser, and `composeMessage`, which tries AI providers and then falls back to templates.                                             |
+| `features/messages`                       | Persona templates (3 personas × English/Hinglish × 14 kinds), the AI prompt and reply parser, and `composeMessage`, which tries AI providers and then falls back to templates.                                             |
 | `features/notifications`                  | Push subscriptions, delivery to every device, removal of dead subscriptions, notification history.                                                                                                                         |
 | `features/settings`                       | Per-user settings, first-run setup, rescheduling active tasks when timing settings change.                                                                                                                                 |
 | `features/auth`                           | Better Auth (email and password, sign-up disabled, email allowlist, rate limiting in the database) and session helpers.                                                                                                    |
@@ -46,6 +50,9 @@ Times the user sees are stored as local values (`date` as `YYYY-MM-DD`, `start_t
 | `recurrence_rules`                                         | Repeating-task templates; `materialized_until` tracks how far ahead rows exist                                                                         |
 | `tasks`                                                    | One row per task per day, with its reminder state: `status`, `reminders_sent`, `reminder_level`, `next_reminder_at`, `day_ends_at`, `claimed_at`       |
 | `goals`                                                    | A target with a deadline; its sessions are tasks with `goal_id` set                                                                                    |
+| `focus_sessions`                                           | One focus block: start, end (null while running), planned and break minutes                                                                            |
+| `revision_items`                                           | A topic to revise: when it was studied, review stage 0–4, next review date (null when finished)                                                        |
+| `weekly_reports`                                           | One Sunday report card per user and week: the numbers and the message                                                                                  |
 | `push_subscriptions`                                       | One per device                                                                                                                                         |
 | `notifications`                                            | Every message sent: kind, level, text, AI or template, devices reached, button pressed                                                                 |
 
@@ -63,6 +70,12 @@ Computed on the fly from task counts per day (no extra tables):
 - **Freeze**: one bad day is forgiven if the streak is running and the last freeze was 7 or more days earlier.
 - **Today** only adds to the streak once it's good; it never breaks it while still in progress.
 - **Capacity**: the median number of tasks done per day over the last 14 days that had tasks (needs at least 3 such days). Plan warns when a day has capacity + 2 or more tasks.
+
+## Focus, revision and report cards
+
+- **Focus** time comes from `started_at` and `ended_at`, never a running counter, so it's right after the app was closed. Each block is capped at what's left of the task (minimum 5 minutes), so the task is marked done exactly when its planned time has been focused. A block that ran out is closed by whichever comes first: the Focus screen, a page load, or the dispatcher (which also sends the push). The dispatcher doesn't claim a task's reminder while its block or the break after it is running.
+- **Revision** reviews are due 1, 3, 7 and 14 days after the study date. A late review keeps the original schedule but never sets the next one for today or earlier. Due topics are listed on Today and added as one line to the morning briefing.
+- **Report cards** go out on Sunday at the check-in time (21:30 if check-ins are off) and replace that evening's check-in. Stats count the week up to Sunday; best subject is the one with the most done, ties going to the better completion rate.
 
 ## A task's reminder lifecycle
 
@@ -85,7 +98,8 @@ upcoming ──start time──▶ reminding ──Done────────�
 - **No double sends.** Due tasks are claimed with `UPDATE … WHERE id IN (SELECT … FOR UPDATE SKIP LOCKED)`. Claims older than 5 minutes are treated as abandoned and retried.
 - **Failure isolation.** If one user's delivery fails, their claims are released for the next run, and other users aren't affected.
 - **Time budget.** A run stops starting new users after 20 seconds, well inside cron-job.org's 30-second timeout.
-- **Briefings once a day.** After reminders, each run checks every onboarded user with a device. A briefing or check-in is due once its local time has passed (within 3 hours), outside quiet hours. `last_briefing_on` / `last_checkin_on` is claimed with a conditional `UPDATE` before sending, so overlapping runs can't both send it. A check-in is skipped on a day with nothing planned.
+- **Focus first.** Each run starts by closing focus blocks that ran out and notifying their owners, then sweeps, materialises and sends reminders, then digests.
+- **Briefings once a day.** After reminders, each run checks every onboarded user with a device. A briefing or check-in is due once its local time has passed (within 3 hours), outside quiet hours. `last_briefing_on` / `last_checkin_on` is claimed with a conditional `UPDATE` before sending, so overlapping runs can't both send it. A check-in is skipped on a day with nothing planned. The Sunday report card is claimed the same way through `last_report_on`.
 - **Idempotent buttons.** Done, Snooze and Can't today only change tasks in a state where the action makes sense.
 
 ## Security
