@@ -73,7 +73,7 @@ export const userSettings = pgTable("user_settings", {
   weeklyReport: boolean("weekly_report").notNull().default(true),
   lastReportOn: date("last_report_on"),
   ...timestamps,
-});
+}).enableRLS();
 
 export const subjects = pgTable(
   "subjects",
@@ -84,7 +84,7 @@ export const subjects = pgTable(
     ...timestamps,
   },
   (t) => [uniqueIndex("subjects_user_name_idx").on(t.userId, sql`lower(${t.name})`)],
-);
+).enableRLS();
 
 export const recurrenceRules = pgTable("recurrence_rules", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -106,7 +106,7 @@ export const recurrenceRules = pgTable("recurrence_rules", {
   /** Last local date for which task rows have been created. */
   materializedUntil: date("materialized_until"),
   ...timestamps,
-});
+}).enableRLS();
 
 export const goals = pgTable("goals", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -117,7 +117,7 @@ export const goals = pgTable("goals", {
   deadline: date("deadline").notNull(),
   status: goalStatusEnum("status").notNull().default("active"),
   ...timestamps,
-});
+}).enableRLS();
 
 export const tasks = pgTable(
   "tasks",
@@ -169,7 +169,7 @@ export const tasks = pgTable(
       .on(t.recurrenceRuleId, t.date)
       .where(sql`${t.recurrenceRuleId} is not null`),
   ],
-);
+).enableRLS();
 
 export const pushSubscriptions = pgTable("push_subscriptions", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -180,7 +180,7 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
   userAgent: text("user_agent"),
   lastSuccessAt: timestamp("last_success_at", { withTimezone: true }),
   ...timestamps,
-});
+}).enableRLS();
 
 export const notifications = pgTable(
   "notifications",
@@ -203,7 +203,7 @@ export const notifications = pgTable(
     sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("notifications_user_sent_idx").on(t.userId, t.sentAt)],
-);
+).enableRLS();
 
 /** One block of focused work on a task. Time comes from timestamps, so it survives the app closing. */
 export const focusSessions = pgTable(
@@ -226,7 +226,7 @@ export const focusSessions = pgTable(
       .on(t.startedAt)
       .where(sql`${t.endedAt} is null`),
   ],
-);
+).enableRLS();
 
 /** A finished topic to revise 1, 3, 7 and 14 days after it was studied. */
 export const revisionItems = pgTable(
@@ -253,7 +253,7 @@ export const revisionItems = pgTable(
       .on(t.sourceTaskId)
       .where(sql`${t.sourceTaskId} is not null`),
   ],
-);
+).enableRLS();
 
 /** The Sunday report card, kept so past weeks can be looked back on. */
 export const weeklyReports = pgTable(
@@ -274,4 +274,4 @@ export const weeklyReports = pgTable(
     ...timestamps,
   },
   (t) => [uniqueIndex("weekly_reports_user_week_idx").on(t.userId, t.weekStart)],
-);
+).enableRLS();
