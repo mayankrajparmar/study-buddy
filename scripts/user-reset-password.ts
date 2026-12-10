@@ -2,6 +2,7 @@
  * Set a new password for an existing account and sign out its sessions.
  *
  *   npm run user:reset-password -- --email you@example.com
+ *   npm run user:reset-password -- --email you@example.com --password "new password"
  */
 import "dotenv/config";
 import { auth } from "@/features/auth/server/auth";
