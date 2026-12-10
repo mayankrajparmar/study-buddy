@@ -39,6 +39,10 @@ You'll fill in `.env` over the next steps. Never commit it.
    DATABASE_URL="<session pooler string>" npm run db:migrate
    ```
 
+4. Turn off Supabase's **Data API** (Project Settings → Data API, or Integrations → Data API: switch off **Enable Data API**). Supabase offers a public REST API over the `public` schema; Study Buddy connects to Postgres directly and never uses it.
+
+   The migrations also enable Row-Level Security on every table and remove the API roles' access, so the data stays closed even if the Data API is on. The app isn't affected because it connects as the tables' owner. Don't point `DATABASE_URL` at another role.
+
 > Supabase pauses free projects after a week without database activity. The dispatcher queries the database every minute, so an active deployment won't be paused.
 
 ## 3. Generate your secrets
@@ -177,6 +181,7 @@ Vercel redeploys on push. Migrations only add tables and columns, so the old ver
 | Login says "log in from the app's main address"                           | You opened a deployment-specific URL (like `study-buddy-abc123-you.vercel.app`). Open the URL in `APP_URL`, or update `APP_URL` to the address you use and redeploy.                                     |
 | Login says "the server hit a problem"                                     | Open Vercel → **Logs** and try again. The error names the missing or invalid variable. Fix it in Settings → Environment Variables and redeploy.                                                          |
 | "Too many attempts" at login                                              | Login is limited to 5 tries per 15 minutes. Wait, or reset the password from the terminal.                                                                                                               |
+| Supabase emails "Table publicly accessible" / `rls_disabled_in_public`    | Run `npm run db:migrate` (migration `0003` locks the tables down), and turn off the Data API as in step 2. The warning clears on Supabase's next check.                                                  |
 | Migrations hang or fail on Supabase                                       | Use the **session pooler** (port 5432) string for `db:migrate`, not the transaction pooler.                                                                                                              |
 | No morning briefing or evening check-in                                   | Check they're on in **Settings** and outside quiet hours. A briefing that can't go out within 3 hours of its time is skipped for the day; a check-in is skipped on a day with nothing planned.           |
 | Pages fail with `column … does not exist` after updating                  | Run `npm run db:migrate` against your database (see **Updating**).                                                                                                                                       |
