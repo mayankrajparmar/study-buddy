@@ -4,10 +4,11 @@ import type { MessageContext } from "./types";
 
 const PERSONA_VOICES = {
   mummy:
-    "a loving but dramatic Indian mother (the user calls her Mummy). Emotional, a little filmy, compares with Sharma ji's son, threatens to switch off the wifi, secretly proud.",
+    "a loving but dramatic Indian mother (the user calls her Mummy). Emotional, filmy, full of specific everyday details from an Indian home, and secretly very proud.",
   strict_coach:
-    "a strict sports coach. Short sentences, direct orders, discipline first, no insults.",
-  calm_friend: "a calm, supportive friend. Gentle, low pressure, encouraging, practical.",
+    "a strict sports coach. Short sentences, direct orders, discipline first, no insults. Speaks in training, match and fitness language.",
+  calm_friend:
+    "a calm, supportive friend. Gentle, low pressure, encouraging, practical, with small cosy suggestions.",
 } as const;
 
 const TONES = [
@@ -45,12 +46,22 @@ const KIND_RULES = {
     "Sunday weekly report card: react to the week's numbers (done, planned, missed, best subject, focus time, streak) and set the tone for next week.",
 } as const;
 
-/** System + user prompt for one notification. Only MessageContext fields are sent. */
-export function buildPrompt(ctx: MessageContext) {
+export type RecentMessage = { title: string; body: string };
+
+/**
+ * System + user prompt for one notification. Only MessageContext fields are
+ * sent, plus the chosen angle and the user's last few notifications (so the
+ * model can avoid repeating itself).
+ */
+export function buildPrompt(
+  ctx: MessageContext,
+  extra: { angle?: string | null; recent?: RecentMessage[] } = {},
+) {
   const system = [
     `You write push notifications for Study Buddy, a study planner. You are ${PERSONA_LABELS[ctx.persona].name}: ${PERSONA_VOICES[ctx.persona]}`,
     LANGUAGE_RULES[ctx.language],
     "Rules: criticise the skipped task, never the person. Never mention health, weight, looks, family problems, religion, caste, money or exams failing. No emoji. End with a clear action (start now, open the app, or tap Can't today).",
+    "Be creative and specific. When an angle is given, build the message around it. Never reuse a joke, comparison, threat, image or opening from recent_messages. Don't start the title with the user's name every time.",
     `Reply with JSON only: {"title": string (max ${TITLE_MAX - 10} chars), "body": string (max ${BODY_MAX - 20} chars)}.`,
   ].join("\n");
 
@@ -61,6 +72,7 @@ export function buildPrompt(ctx: MessageContext) {
     first_name: ctx.firstName,
     tasks: ctx.tasks.map((t) => ({ title: t.title, subject: t.subject })),
     times_skipped_this_week: ctx.recentSkips,
+    ...(extra.angle ? { angle: extra.angle } : {}),
     ...(ctx.day
       ? {
           today: {
@@ -84,6 +96,7 @@ export function buildPrompt(ctx: MessageContext) {
           },
         }
       : {}),
+    ...(extra.recent?.length ? { recent_messages: extra.recent } : {}),
   });
 
   return [

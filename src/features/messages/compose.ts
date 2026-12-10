@@ -1,11 +1,11 @@
 import "server-only";
 import { aiProviders } from "@/lib/ai/providers";
-import { buildPrompt, parseReply } from "./prompt";
+import { pickAngle } from "./angles";
+import { buildPrompt, parseReply, type RecentMessage } from "./prompt";
 import { renderTemplate } from "./render";
 import type { ComposedMessage, MessageContext } from "./types";
 
-/** Start reminders are frequent and simple; templates keep AI quota for the rest. */
-/** Instant or tiny messages: no AI round-trip. */
+/** Frequent, instant or tiny messages: templates, no AI round-trip. */
 const TEMPLATE_ONLY_KINDS = new Set<MessageContext["kind"]>([
   "start",
   "test",
@@ -21,10 +21,13 @@ const TEMPLATE_ONLY_KINDS = new Set<MessageContext["kind"]>([
  */
 export async function composeMessage(
   ctx: MessageContext,
-  options: { avoidBody?: string } = {},
+  options: { recent?: RecentMessage[] } = {},
 ): Promise<ComposedMessage> {
   if (!TEMPLATE_ONLY_KINDS.has(ctx.kind)) {
-    const prompt = buildPrompt(ctx);
+    const prompt = buildPrompt(ctx, {
+      angle: pickAngle(ctx.persona, ctx.kind),
+      recent: options.recent,
+    });
     for (const provider of aiProviders()) {
       try {
         const reply = await provider.complete(prompt);
@@ -37,5 +40,5 @@ export async function composeMessage(
       }
     }
   }
-  return renderTemplate(ctx, options);
+  return renderTemplate(ctx, { avoidBody: options.recent?.[0]?.body });
 }

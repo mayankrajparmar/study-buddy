@@ -64,3 +64,30 @@ describe("buildPrompt", () => {
     });
   });
 });
+
+describe("variety", () => {
+  const ctx = {
+    persona: "mummy" as const,
+    language: "en" as const,
+    intensity: 3,
+    kind: "repeat" as const,
+    tone: 2,
+    firstName: "Mayank",
+    tasks: [{ title: "DSA video", subject: "DSA" }],
+    recentSkips: 7,
+  };
+
+  it("doesn't hand the model fixed props like Sharma ji or the wifi", () => {
+    const [system] = buildPrompt(ctx);
+    expect(system.content).not.toMatch(/sharma|wifi/i);
+  });
+
+  it("sends the angle and recent messages so it can avoid repeating itself", () => {
+    const recent = [{ title: "Wifi ka switch off!", body: "Sharma ji ke bete ne…" }];
+    const [system, user] = buildPrompt(ctx, { angle: "She made chai.", recent });
+    const data = JSON.parse(user.content);
+    expect(data.angle).toBe("She made chai.");
+    expect(data.recent_messages).toEqual(recent);
+    expect(system.content).toContain("recent_messages");
+  });
+});
