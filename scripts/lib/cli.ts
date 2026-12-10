@@ -1,4 +1,3 @@
-import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
 
 /** Parse --flags from argv, with a friendly error for unknown ones. */
@@ -10,24 +9,49 @@ export function flags<const T extends Record<string, { type: "string" | "boolean
   }
 }
 
-/** Ask for a password without echoing it to the terminal. */
+/**
+ * Ask for a password, showing * for each character so it's clear typing works.
+ * Backspace deletes, Enter finishes, Ctrl+C cancels. Works in CMD, PowerShell
+ * and Unix terminals.
+ */
 export function promptHidden(question: string): Promise<string> {
   return new Promise((resolve) => {
-    const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
-    const output = rl as unknown as {
-      _writeToOutput: (s: string) => void;
-      output: NodeJS.WriteStream;
-    };
-    let muted = false;
-    output._writeToOutput = (text: string) => {
-      if (!muted) output.output.write(text);
-    };
-    rl.question(question, (answer) => {
-      rl.close();
+    const stdin = process.stdin;
+    let value = "";
+    process.stdout.write(question);
+    stdin.setRawMode(true);
+    stdin.resume();
+    stdin.setEncoding("utf8");
+
+    const finish = () => {
+      stdin.setRawMode(false);
+      stdin.pause();
+      stdin.off("data", onData);
       process.stdout.write("\n");
-      resolve(answer);
-    });
-    muted = true;
+      resolve(value);
+    };
+
+    const onData = (chunk: string) => {
+      for (const char of chunk) {
+        if (char === "\r" || char === "\n") return finish();
+        if (char === "\u0003") {
+          stdin.setRawMode(false);
+          process.stdout.write("\n");
+          process.exit(130);
+        }
+        if (char === "\u0008" || char === "\u007f") {
+          if (value.length > 0) {
+            value = value.slice(0, -1);
+            process.stdout.write("\b \b");
+          }
+          continue;
+        }
+        if (char < " ") continue; // other control keys
+        value += char;
+        process.stdout.write("*");
+      }
+    };
+    stdin.on("data", onData);
   });
 }
 
