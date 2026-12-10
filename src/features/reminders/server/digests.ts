@@ -7,7 +7,7 @@ import { REPORT_WEEKDAY } from "@/features/reports/week";
 import { createWeeklyReport } from "@/features/reports/server/service";
 import { dueTopics } from "@/features/revision/server/service";
 import type { MessageKind } from "@/features/messages/types";
-import { deliverNotification, lastNotificationBody } from "@/features/notifications/server/push";
+import { deliverNotification, recentNotifications } from "@/features/notifications/server/push";
 import { dayCounts, HISTORY_DAYS } from "@/features/progress/server/queries";
 import { computeStreak } from "@/features/progress/stats";
 import { rowToSettings } from "@/features/settings/server/queries";
@@ -134,7 +134,7 @@ async function sendDigest(
         streak,
       },
     },
-    { avoidBody: await lastNotificationBody(userId) },
+    { recent: await recentNotifications(userId) },
   );
 
   // Topics due for revision ride along on the morning briefing as one extra line.

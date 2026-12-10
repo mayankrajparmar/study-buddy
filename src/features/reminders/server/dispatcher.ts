@@ -6,7 +6,7 @@ import type { MessageKind } from "@/features/messages/types";
 import {
   countRemindersSince,
   deliverNotification,
-  lastNotificationBody,
+  recentNotifications,
 } from "@/features/notifications/server/push";
 import { getSettings } from "@/features/settings/server/queries";
 import type { Settings } from "@/features/settings/types";
@@ -170,7 +170,7 @@ async function dispatchForUser(userId: string, due: ClaimedTask[], now: Date) {
       tasks: sendable.map((t) => ({ title: t.title, subject: t.subject })),
       recentSkips: sendable.length === 1 ? await recentSkips(userId, sendable[0], today) : 0,
     },
-    { avoidBody: await lastNotificationBody(userId) },
+    { recent: await recentNotifications(userId) },
   );
 
   const { delivered } = await deliverNotification({

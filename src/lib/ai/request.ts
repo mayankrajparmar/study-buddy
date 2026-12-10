@@ -55,7 +55,7 @@ export function buildChatRequest(
     model,
     messages,
     max_tokens: maxTokens,
-    temperature: 0.9,
+    temperature: 1,
     ...(effort ? { reasoning_effort: effort } : {}),
   };
 }

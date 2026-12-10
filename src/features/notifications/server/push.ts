@@ -168,14 +168,20 @@ export async function countRemindersSince(userId: string, since: Date): Promise<
   return row?.n ?? 0;
 }
 
-export async function lastNotificationBody(userId: string): Promise<string | undefined> {
-  const [row] = await db()
-    .select({ body: schema.notifications.body })
+/** How many past notifications the AI sees, so it doesn't repeat itself. */
+export const RECENT_FOR_VARIETY = 6;
+
+/** The user's latest notifications, newest first. */
+export async function recentNotifications(
+  userId: string,
+  limit = RECENT_FOR_VARIETY,
+): Promise<{ title: string; body: string }[]> {
+  return db()
+    .select({ title: schema.notifications.title, body: schema.notifications.body })
     .from(schema.notifications)
     .where(eq(schema.notifications.userId, userId))
     .orderBy(desc(schema.notifications.sentAt))
-    .limit(1);
-  return row?.body;
+    .limit(limit);
 }
 
 export async function recordNotificationAction(
