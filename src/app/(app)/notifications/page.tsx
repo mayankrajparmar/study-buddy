@@ -67,6 +67,11 @@ async function Notifications() {
                   </div>
                   <p className="font-display mt-1 font-bold">{item.title}</p>
                   <p className="text-fg-muted">{item.body}</p>
+                  {item.quote ? (
+                    <p className="border-amber text-fg mt-2 border-l-2 pl-3 text-sm italic">
+                      “{item.quote}”
+                    </p>
+                  ) : null}
                   <div className="text-fg-muted mt-2 flex flex-wrap gap-3 text-sm">
                     {action ? (
                       <span className="inline-flex items-center gap-1">

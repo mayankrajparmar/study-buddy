@@ -23,6 +23,7 @@ export const settingsInputSchema = z
     briefingTime: hhmm.nullable(),
     checkinTime: hhmm.nullable(),
     weeklyReport: z.boolean(),
+    quotes: z.boolean(),
   })
   .refine((v) => !v.quietHoursEnabled || v.quietStart !== v.quietEnd, {
     message: "Quiet hours need different start and end times",

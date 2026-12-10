@@ -20,6 +20,7 @@ export function rowToSettings(row: SettingsRow): Settings {
     briefingTime: row.briefingTime ? toHHmm(row.briefingTime) : null,
     checkinTime: row.checkinTime ? toHHmm(row.checkinTime) : null,
     weeklyReport: row.weeklyReport,
+    quotes: row.quotes,
     onboarded: row.onboardedAt !== null,
   };
 }

@@ -44,6 +44,7 @@ export async function saveSettingsAction(
       briefingTime: input.briefingTime,
       checkinTime: input.checkinTime,
       weeklyReport: input.weeklyReport,
+      quotes: input.quotes,
       ...(options.completeOnboarding && !before.onboarded ? { onboardedAt: new Date() } : {}),
     })
     .where(eq(schema.userSettings.userId, user.id));

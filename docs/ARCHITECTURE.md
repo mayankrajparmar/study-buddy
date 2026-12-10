@@ -28,6 +28,7 @@ Code is organised by feature. `src/app` only composes features; features talk to
 | `features/revision`                       | **Pure** 1-3-7-14 review schedule (`schedule.ts`) and the revision queue.                                                                                                                                                  |
 | `features/quiz`                           | AI quiz: **pure** lenient parsing, validation and option shuffling (`parse.ts`), and generation. Off without an AI key.                                                                                                    |
 | `features/reports`                        | Weekly report card: week stats, best subject, the persona message, stored cards.                                                                                                                                           |
+| `features/quotes`                         | Motivational quotes. 160 original lines, plus **pure** no-repeat picking and cleaning of AI-written quotes (`pick.ts`). `chooseQuote` records each one in `shown_quotes`.                                                  |
 | `features/tasks`                          | Task create, edit and delete; repeating tasks; quick actions (done, snooze, skip, reopen); queries for the screens.                                                                                                        |
 | `features/messages`                       | Persona templates (3 personas × English/Hinglish × 14 kinds), the AI prompt and reply parser, and `composeMessage`, which tries AI providers and then falls back to templates.                                             |
 | `features/notifications`                  | Push subscriptions, delivery to every device, removal of dead subscriptions, notification history.                                                                                                                         |
@@ -53,6 +54,7 @@ Times the user sees are stored as local values (`date` as `YYYY-MM-DD`, `start_t
 | `focus_sessions`                                           | One focus block: start, end (null while running), planned and break minutes                                                                            |
 | `revision_items`                                           | A topic to revise: when it was studied, review stage 0–4, next review date (null when finished)                                                        |
 | `weekly_reports`                                           | One Sunday report card per user and week: the numbers and the message                                                                                  |
+| `shown_quotes`                                             | Every quote a user has been sent (pool id or normalised AI text), so none repeats. Separate from notifications, so clearing alerts doesn't reset it.   |
 | `push_subscriptions`                                       | One per device                                                                                                                                         |
 | `notifications`                                            | Every message sent: kind, level, text, AI or template, devices reached, button pressed                                                                 |
 
@@ -76,6 +78,16 @@ Computed on the fly from task counts per day (no extra tables):
 - **Focus** time comes from `started_at` and `ended_at`, never a running counter, so it's right after the app was closed. Each block is capped at what's left of the task (minimum 5 minutes), so the task is marked done exactly when its planned time has been focused. A block that ran out is closed by whichever comes first: the Focus screen, a page load, or the dispatcher (which also sends the push). The dispatcher doesn't claim a task's reminder while its block or the break after it is running.
 - **Revision** reviews are due 1, 3, 7 and 14 days after the study date. A late review keeps the original schedule but never sets the next one for today or earlier. Due topics are listed on Today and added as one line to the morning briefing.
 - **Report cards** go out on Sunday at the check-in time (21:30 if check-ins are off) and replace that evening's check-in. Stats count the week up to Sunday; best subject is the one with the most done, ties going to the better completion rate.
+
+## Motivational quotes
+
+Every notification can carry a quote, chosen at delivery in `deliverNotification`:
+
+- The AI is asked for one original line, with no author credited, in the same reply as the message, so it costs no extra request.
+- Any attribution is stripped, and Devanagari or overlong lines are rejected.
+- An AI line already in `shown_quotes` (or matching a pool line already sent) is replaced by an unseen pool line in the user's language. Template messages always use the pool.
+- When every pool line has been used, the one shown longest ago comes back.
+- The quote goes under the body in the push, and has its own column for the Alerts screen.
 
 ## A task's reminder lifecycle
 

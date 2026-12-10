@@ -40,6 +40,7 @@ type FormState = {
   checkinEnabled: boolean;
   checkinTime: string;
   weeklyReport: boolean;
+  quotes: boolean;
   timezone: string;
 };
 
@@ -73,6 +74,7 @@ export function SettingsForm({
     checkinEnabled: settings.checkinTime !== null,
     checkinTime: settings.checkinTime ?? "21:30",
     weeklyReport: settings.weeklyReport,
+    quotes: settings.quotes,
     timezone: settings.timezone,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -292,6 +294,17 @@ export function SettingsForm({
               checked={form.weeklyReport}
               onCheckedChange={(v) => set("weeklyReport", v)}
             />
+          </div>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <label htmlFor="quotes" className="font-display text-sm font-semibold">
+                Motivational quote
+              </label>
+              <p className="text-fg-muted text-sm">
+                A new line under every notification. Never the same one twice.
+              </p>
+            </div>
+            <Switch id="quotes" checked={form.quotes} onCheckedChange={(v) => set("quotes", v)} />
           </div>
         </>
       ) : null}

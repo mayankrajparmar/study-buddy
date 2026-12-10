@@ -1,4 +1,6 @@
 import "server-only";
+import { chooseQuote } from "@/features/quotes/server/service";
+import { getSettings } from "@/features/settings/server/queries";
 import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { sendWebPush } from "@/lib/push/web-push";
@@ -86,6 +88,11 @@ export async function deliverNotification(input: {
   /** Device tag; a newer notification with the same tag replaces the older one. */
   tag?: string;
 }): Promise<{ notificationId: string; delivered: number }> {
+  const settings = await getSettings(input.userId);
+  const quote = settings.quotes
+    ? await chooseQuote(input.userId, settings.language, input.message.quote)
+    : null;
+
   const [record] = await db()
     .insert(schema.notifications)
     .values({
@@ -95,6 +102,7 @@ export async function deliverNotification(input: {
       level: input.level,
       title: input.message.title,
       body: input.message.body,
+      quote,
       source: input.message.source,
       provider: input.message.provider ?? null,
     })
@@ -107,7 +115,7 @@ export async function deliverNotification(input: {
 
   const payload: PushPayload = {
     title: input.message.title,
-    body: input.message.body,
+    body: quote ? `${input.message.body}\n\n“${quote}”` : input.message.body,
     // One notification per task (or group) on the device: repeats replace the old one.
     tag:
       input.tag ?? (input.taskIds.length === 1 ? `task-${input.taskIds[0]}` : `group-${record.id}`),
@@ -175,9 +183,13 @@ export const RECENT_FOR_VARIETY = 6;
 export async function recentNotifications(
   userId: string,
   limit = RECENT_FOR_VARIETY,
-): Promise<{ title: string; body: string }[]> {
+): Promise<{ title: string; body: string; quote: string | null }[]> {
   return db()
-    .select({ title: schema.notifications.title, body: schema.notifications.body })
+    .select({
+      title: schema.notifications.title,
+      body: schema.notifications.body,
+      quote: schema.notifications.quote,
+    })
     .from(schema.notifications)
     .where(eq(schema.notifications.userId, userId))
     .orderBy(desc(schema.notifications.sentAt))
@@ -201,6 +213,7 @@ export type NotificationView = {
   id: string;
   title: string;
   body: string;
+  quote: string | null;
   kind: string;
   source: "template" | "ai";
   sentAt: string;
@@ -222,6 +235,7 @@ export async function listRecentNotifications(
     id: r.id,
     title: r.title,
     body: r.body,
+    quote: r.quote,
     kind: r.kind,
     source: r.source,
     sentAt: r.sentAt.toISOString(),

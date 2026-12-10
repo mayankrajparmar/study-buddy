@@ -24,6 +24,7 @@ It's an installable web app (PWA) for Android and desktop. It's self-hosted and 
 - **Goals become plans.** Give it a target and a deadline ("Finish DBMS unit 3 by the 14th") and it lays out daily sessions you can edit before saving.
 - **Streaks and progress.** A streak with one free pass a week ("Can't today" never breaks it), completion by week, what you miss most, and how many tasks you really finish in a day, so Plan can warn you when a day is overloaded.
 - **Morning briefing and evening check-in** at times you choose: today's plan, then how the day went.
+- **A motivational quote with every notification**, never the same one twice. The AI writes an original line, or one comes from 160 built-in quotes in English and Hinglish. It can be turned off in Settings.
 - **Focus timer.** 25 + 5 or 50 + 10 blocks on any of today's tasks. It runs from timestamps, so closing the app doesn't stop it, and a notification tells you when to take a break. Reminders for that task pause while you focus, and the task is marked done when its planned time has been focused.
 - **Spaced revision.** Tap **Revise later** on a finished task (or add any topic) and it comes back 1, 3, 7 and 14 days later. Due topics show on Today and in the morning briefing.
 - **Quiz me.** 3–5 AI multiple-choice questions on a topic, from its title and notes. Needs an AI key; hidden without one.
@@ -107,6 +108,7 @@ src/
 │  ├─ revision/         # 1-3-7-14 review schedule (pure) and the revision queue
 │  ├─ quiz/             # AI quiz: lenient parsing and shuffling (pure), generation
 │  ├─ reports/          # weekly report card: stats, best subject, stored cards
+│  ├─ quotes/           # motivational quotes: pool, no-repeat picking (pure), tracking
 │  ├─ messages/         # persona templates, AI prompt, composeMessage
 │  ├─ notifications/    # push subscriptions, delivery, history
 │  └─ settings/         # settings, first-run setup
