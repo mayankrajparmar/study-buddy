@@ -46,7 +46,7 @@ const KIND_RULES = {
     "Sunday weekly report card: react to the week's numbers (done, planned, missed, best subject, focus time, streak) and set the tone for next week.",
 } as const;
 
-export type RecentMessage = { title: string; body: string };
+export type RecentMessage = { title: string; body: string; quote?: string | null };
 
 /**
  * System + user prompt for one notification. Only MessageContext fields are
@@ -62,7 +62,8 @@ export function buildPrompt(
     LANGUAGE_RULES[ctx.language],
     "Rules: criticise the skipped task, never the person. Never mention health, weight, looks, family problems, religion, caste, money or exams failing. No emoji. End with a clear action (start now, open the app, or tap Can't today).",
     "Be creative and specific. When an angle is given, build the message around it. Never reuse a joke, comparison, threat, image or opening from recent_messages. Don't start the title with the user's name every time.",
-    `Reply with JSON only: {"title": string (max ${TITLE_MAX - 10} chars), "body": string (max ${BODY_MAX - 20} chars)}.`,
+    "Also write one short motivational quote about studying or effort, in the same language: original, not by or credited to anyone, and different from every quote in recent_messages.",
+    `Reply with JSON only: {"title": string (max ${TITLE_MAX - 10} chars), "body": string (max ${BODY_MAX - 20} chars), "quote": string (max 100 chars)}.`,
   ].join("\n");
 
   const user = JSON.stringify({
@@ -105,18 +106,21 @@ export function buildPrompt(
   ];
 }
 
-type Reply = { title: string; body: string };
+/** The quote is optional and checked later (see quotes/pick.ts); a bad one is just replaced. */
+type Reply = { title: string; body: string; quote?: string };
 
-function readFields(candidate: string): { title?: unknown; body?: unknown } | null {
+type Fields = { title?: unknown; body?: unknown; quote?: unknown };
+
+function readFields(candidate: string): Fields | null {
   try {
-    return JSON.parse(candidate) as { title?: unknown; body?: unknown };
+    return JSON.parse(candidate) as Fields;
   } catch {
     return null;
   }
 }
 
 /** Last resort for JSON a model got slightly wrong: pick the two string fields out directly. */
-function extractFields(text: string): { title?: string; body?: string } {
+function extractFields(text: string): Fields {
   const field = (name: string) => {
     const match = text.match(new RegExp(`"${name}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`));
     if (!match) return undefined;
@@ -126,7 +130,7 @@ function extractFields(text: string): { title?: string; body?: string } {
       return match[1];
     }
   };
-  return { title: field("title"), body: field("body") };
+  return { title: field("title"), body: field("body"), quote: field("quote") };
 }
 
 /**
@@ -149,5 +153,7 @@ export function parseReply(text: string): Reply | null {
   if (!title || !body) return null;
   if (title.length > TITLE_MAX || body.length > BODY_MAX) return null;
   if (/[\u0900-\u097F]/.test(title + body)) return null; // Devanagari slipped in
-  return { title, body };
+  return typeof parsed.quote === "string" && parsed.quote.trim()
+    ? { title, body, quote: parsed.quote.trim() }
+    : { title, body };
 }

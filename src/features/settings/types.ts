@@ -24,6 +24,8 @@ export type Settings = {
   checkinTime: string | null;
   /** Weekly report card on Sunday evening. */
   weeklyReport: boolean;
+  /** A motivational quote under every notification. */
+  quotes: boolean;
   onboarded: boolean;
 };
 

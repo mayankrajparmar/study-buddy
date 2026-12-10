@@ -91,3 +91,27 @@ describe("variety", () => {
     expect(system.content).toContain("recent_messages");
   });
 });
+
+describe("quotes", () => {
+  it("asks for an original quote and reads it back", () => {
+    const [system] = buildPrompt({
+      persona: "calm_friend",
+      language: "en",
+      intensity: 2,
+      kind: "repeat",
+      tone: 1,
+      firstName: "Mayank",
+      tasks: [],
+      recentSkips: 0,
+    });
+    expect(system.content).toMatch(/quote/);
+    expect(system.content).toMatch(/not by or credited to anyone/);
+    expect(
+      parseReply('{"title": "Hey", "body": "Start now.", "quote": "Small steps, big days."}'),
+    ).toEqual({ title: "Hey", body: "Start now.", quote: "Small steps, big days." });
+    expect(parseReply('{"title": "Hey", "body": "Start now."}')).toEqual({
+      title: "Hey",
+      body: "Start now.",
+    });
+  });
+});

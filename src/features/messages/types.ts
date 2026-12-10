@@ -56,6 +56,8 @@ export type MessageContext = {
 export type ComposedMessage = {
   title: string;
   body: string;
+  /** A motivational line the AI wrote; checked and recorded at delivery. */
+  quote?: string;
   source: "template" | "ai";
   provider?: string;
 };

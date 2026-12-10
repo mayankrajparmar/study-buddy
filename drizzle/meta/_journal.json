@@ -29,6 +29,13 @@
       "when": 1796740172061,
       "tag": "0003_lock_down_data_api",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796909610990,
+      "tag": "0004_motivational_quotes",
+      "breakpoints": true
     }
   ]
 }
