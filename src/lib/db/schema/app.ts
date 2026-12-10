@@ -7,6 +7,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   smallint,
   text,
   time,
@@ -71,6 +72,8 @@ export const userSettings = pgTable("user_settings", {
   lastCheckinOn: date("last_checkin_on"),
   /** Weekly report card on Sunday evening (at the check-in time), replacing that day's check-in. */
   weeklyReport: boolean("weekly_report").notNull().default(true),
+  /** A motivational quote under every notification, never repeated. */
+  quotes: boolean("quotes").notNull().default(true),
   lastReportOn: date("last_report_on"),
   ...timestamps,
 }).enableRLS();
@@ -195,6 +198,8 @@ export const notifications = pgTable(
     level: smallint("level").notNull(),
     title: text("title").notNull(),
     body: text("body").notNull(),
+    /** Motivational line sent under the message, if quotes are on. */
+    quote: text("quote"),
     source: messageSourceEnum("source").notNull(),
     provider: text("provider"),
     delivered: integer("delivered").notNull().default(0),
@@ -274,4 +279,19 @@ export const weeklyReports = pgTable(
     ...timestamps,
   },
   (t) => [uniqueIndex("weekly_reports_user_week_idx").on(t.userId, t.weekStart)],
+).enableRLS();
+
+/**
+ * Every quote a user has been sent, so none repeats. Kept apart from
+ * notifications so clearing the alert history doesn't reset it.
+ */
+export const shownQuotes = pgTable(
+  "shown_quotes",
+  {
+    userId: userId(),
+    /** A pool quote's id, or "ai:" plus the normalised text of an AI-written one. */
+    quoteKey: text("quote_key").notNull(),
+    shownAt: timestamp("shown_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.quoteKey] })],
 ).enableRLS();
